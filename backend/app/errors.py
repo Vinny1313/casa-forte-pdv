@@ -84,6 +84,7 @@ MENSAGENS_DO_BANCO = {
     "ck_produtos_inteiro_por_unidade": "produtos em UN ou SACO precisam de estoque e estoque mínimo inteiros",
     "ck_clientes_cpf_cnpj_formato": "o CPF deve ter 11 números e o CNPJ, 14",
     "ck_vendas_cancelamento_auditado": "venda cancelada precisa de data, responsável e motivo",
+    "ck_itens_venda_unidade_valida": "a unidade do item deve ser UN, KG, M ou SACO",
     "ck_itens_venda_subtotal_positivo": "o subtotal do item ficou em R$ 0,00; aumente a quantidade",
     "ck_movimentacoes_estoque_saldos_nao_negativos": "o estoque não pode ficar negativo",
     "ck_movimentacoes_estoque_saldo_confere": "a movimentação não fecha com o saldo do estoque",

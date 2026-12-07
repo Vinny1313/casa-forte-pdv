@@ -6,7 +6,8 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.schemas.comum import SEM_BYTE_NULO
 from app.schemas.cliente import ClienteAtualizar, ClienteCriar, ClienteSaida
-from app.services import clientes
+from app.schemas.fiado import Lancamento
+from app.services import clientes, fiado
 
 router = APIRouter(prefix="/clientes", tags=["clientes"])
 
@@ -28,3 +29,8 @@ def criar(dados: ClienteCriar, db: Session = Depends(get_db)):
 @router.put("/{cliente_id}", response_model=ClienteSaida)
 def atualizar(cliente_id: int, dados: ClienteAtualizar, db: Session = Depends(get_db)):
     return clientes.atualizar(db, cliente_id, dados)
+
+
+@router.get("/{cliente_id}/extrato", response_model=list[Lancamento])
+def extrato(cliente_id: int, db: Session = Depends(get_db)):
+    return fiado.extrato_cliente(db, cliente_id)

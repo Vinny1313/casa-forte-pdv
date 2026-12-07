@@ -104,7 +104,7 @@ def test_cpf_cnpj_duplicado_recusado_mas_nulos_permitidos(db: Session) -> None:
 
 def test_item_quantidade_zero_recusada(db: Session) -> None:
     venda = _venda(Vendedor(nome="Ana"))
-    item = ItemVenda(
+    item = ItemVenda(unidade="SACO", 
         venda=venda,
         produto=_produto(),
         quantidade=Decimal("0"),
@@ -139,7 +139,7 @@ def test_venda_itens_em_ordem_de_id(db: Session) -> None:
     cimento = _produto()
     for produto, preco in ((cimento, "38.00"), (tijolo, "1.20")):
         venda.itens.append(
-            ItemVenda(produto=produto, quantidade=Decimal("1"), preco_unitario=Decimal(preco), subtotal=Decimal(preco))
+            ItemVenda(unidade="SACO", produto=produto, quantidade=Decimal("1"), preco_unitario=Decimal(preco), subtotal=Decimal(preco))
         )
     _gravar(db, venda)
     db.expire_all()
@@ -160,7 +160,7 @@ def test_venda_concluida_com_dados_de_cancelamento_recusada(db: Session) -> None
 
 def test_item_subtotal_zero_recusado(db: Session) -> None:
     # 0,01 kg × R$ 0,15 = 0,0015 → arredonda para R$ 0,00: linha zerada no comprovante.
-    item = ItemVenda(
+    item = ItemVenda(unidade="SACO", 
         venda=_venda(Vendedor(nome="Ana")),
         produto=_produto(nome="Areia", unidade="KG", preco_venda=Decimal("0.15")),
         quantidade=Decimal("0.01"),
@@ -211,7 +211,7 @@ def test_estoque_minimo_fracionado_em_saco_recusado(db: Session) -> None:
 
 def test_tirar_item_da_venda_nao_apaga_o_item(db: Session) -> None:
     venda = _venda(Vendedor(nome="Ana"))
-    item = ItemVenda(produto=_produto(), quantidade=Decimal("1"), preco_unitario=Decimal("38"), subtotal=Decimal("38"))
+    item = ItemVenda(unidade="SACO", produto=_produto(), quantidade=Decimal("1"), preco_unitario=Decimal("38"), subtotal=Decimal("38"))
     venda.itens.append(item)
     _gravar(db, venda)
     venda.itens.remove(item)
