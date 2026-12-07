@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<!-- Fonte da capa do README. Gerar o PNG (1280x640):
+     chrome --headless --hide-scrollbars --window-size=1280,640 --virtual-time-budget=8000 --screenshot=capa.png capa.html -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800;112,900&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@700&display=block" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1280px; height: 640px; overflow: hidden; }
+  body {
+    background: #1E2A32;
+    color: #EEEBE6;
+    font-family: "Atkinson Hyperlegible", sans-serif;
+    position: relative;
+  }
+  /* parede de tijolos ao fundo, bem discreta */
+  .parede {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(#24323c 2px, transparent 2px),
+      linear-gradient(90deg, #24323c 2px, transparent 2px),
+      linear-gradient(90deg, #24323c 2px, transparent 2px);
+    background-size: 100% 40px, 120px 80px, 120px 80px;
+    background-position: 0 0, 0 0, 60px 40px;
+    opacity: .55;
+    mask-image: linear-gradient(100deg, transparent 35%, #000 75%);
+  }
+  /* a segunda camada vertical só nas fileiras ímpares */
+  .faixa { position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: #D9480F; }
+  .faixa::before { content: ""; position: absolute; left: 0; right: 0; top: -6px; height: 6px; background: #F76707; }
+  .conteudo { position: absolute; left: 96px; top: 0; bottom: 14px; display: flex; flex-direction: column; justify-content: center; }
+  .marca { display: flex; align-items: center; gap: 28px; }
+  .nome { font-family: "Archivo", sans-serif; font-stretch: 112%; font-weight: 900; font-size: 84px; line-height: .9; letter-spacing: .01em; color: #fff; }
+  .pdv { display: block; font-family: "Archivo", sans-serif; font-stretch: 112%; font-weight: 800; font-size: 24px; letter-spacing: .55em; color: #F76707; margin-top: 14px; }
+  .frase { margin-top: 42px; font-size: 27px; line-height: 1.4; color: #EEEBE6; max-width: 760px; }
+  .frase b { color: #fff; }
+  .etiquetas { margin-top: 34px; display: flex; gap: 14px; }
+  .etiqueta { font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 19px; padding: 9px 16px; border: 2px solid #33434E; border-radius: 6px; color: #A7B0B6; background: #1E2A32; }
+  .etiqueta.quente { border-color: #D9480F; color: #fff; background: #D9480F; }
+  .recibo {
+    position: absolute; right: 64px; top: 150px; width: 270px; z-index: 2;
+    background: #fff; color: #1E2A32; padding: 22px 24px 26px;
+    font-family: "JetBrains Mono", monospace; font-size: 14px; line-height: 1.6;
+    box-shadow: 0 18px 40px rgba(0,0,0,.45);
+  }
+  .recibo::after { content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 10px;
+    background: linear-gradient(135deg, #fff 50%, transparent 50%) 0 0/14px 10px, linear-gradient(225deg, #fff 50%, transparent 50%) 0 0/14px 10px; }
+  .recibo h3 { font-family: "Archivo", sans-serif; font-stretch: 112%; font-weight: 900; font-size: 17px; letter-spacing: .08em; border-bottom: 2px dashed #C9C4BC; padding-bottom: 10px; margin-bottom: 10px; }
+  .linha { display: flex; justify-content: space-between; }
+  .total { border-top: 2px dashed #C9C4BC; margin-top: 10px; padding-top: 10px; font-size: 19px; }
+  .prazo { margin-top: 12px; display: inline-block; background: #FAB005; color: #1E2A32; padding: 3px 10px; font-size: 13px; }
+</style>
+</head>
+<body>
+  <div class="parede"></div>
+  <div class="recibo">
+    <h3>VENDA #128</h3>
+    <div class="linha"><span>Cimento CP-II ×5</span><span>190,00</span></div>
+    <div class="linha"><span>Fio 2,5mm 7,5 m</span><span>14,93</span></div>
+    <div class="linha"><span>Tijolo 8f ×250</span><span>300,00</span></div>
+    <div class="linha total"><b>TOTAL</b><b>R$ 504,93</b></div>
+    <span class="prazo">A PRAZO · JOÃO PEDREIRO</span>
+  </div>
+  <div class="conteudo">
+    <div class="marca">
+      <svg width="124" height="124" viewBox="0 0 64 64" aria-hidden="true">
+        <polygon points="32,4 62,28 52,28 32,12 12,28 2,28" fill="#F76707"/>
+        <path fill-rule="evenodd" d="M10 31h44v29H10z M27 43h10v17H27z" fill="#EEEBE6"/>
+      </svg>
+      <div class="nome">CASA FORTE<span class="pdv">PDV</span></div>
+    </div>
+    <p class="frase">Sistema de balcão para loja de materiais de construção: <b>venda com baixa de estoque</b>, entrada de mercadoria e <b>fiado com extrato</b> por cliente.</p>
+    <div class="etiquetas">
+      <span class="etiqueta quente">Balcão</span>
+      <span class="etiqueta">Estoque</span>
+      <span class="etiqueta">Fiado</span>
+      <span class="etiqueta">Comprovante</span>
+    </div>
+  </div>
+  <div class="faixa"></div>
+</body>
+</html>
