@@ -1,6 +1,9 @@
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
+from alembic import command
+from alembic.config import Config
 from fastapi import APIRouter
 from fastapi.testclient import TestClient
 from pydantic import BaseModel, Field
@@ -42,6 +45,14 @@ def _conflito():
 
 
 app.include_router(_rotas_teste)
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _migrar_banco_de_teste() -> None:
+    """Aplica 'alembic upgrade head' no casaforte_test uma vez, antes da suíte."""
+    cfg = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
+    cfg.attributes["url"] = settings.database_url_test
+    command.upgrade(cfg, "head")
 
 
 def _truncar_tudo() -> None:

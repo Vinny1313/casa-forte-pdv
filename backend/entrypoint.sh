@@ -4,7 +4,7 @@
 set -e
 
 python -m app.preparar_banco
-# Tarefa 2: alembic upgrade head
+alembic upgrade head
 # Tarefa 4: python -m app.seed
 
 if [ "$#" -gt 0 ]; then
