@@ -23,3 +23,4 @@ class Entrada(BaseModel):
 class Saida(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
+QuantidadeOuZero = Annotated[Decimal, Field(ge=0, max_digits=10, decimal_places=3)]

@@ -145,8 +145,13 @@ def client(db: Session) -> Iterator[TestClient]:
 
 @pytest.fixture
 def seed(db: Session) -> dict:
-    """Aplica o seed e devolve {nome: objeto} com vendedores, produtos e cliente."""
+    """Aplica o seed e devolve {nome: objeto} com vendedores, produtos e cliente.
+
+    Commita, como no sistema real: um erro de negócio no meio do teste faz rollback e não pode apagar o seed.
+    A fixture db limpa as tabelas no fim.
+    """
     seed_dados.executar(db)
+    db.commit()
     objetos: dict = {}
     for modelo in (Vendedor, Produto, Cliente):
         objetos.update({o.nome: o for o in db.scalars(select(modelo))})
