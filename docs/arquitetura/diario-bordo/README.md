@@ -8,4 +8,4 @@ Para um dia novo, copie o [`_modelo.md`](_modelo.md).
 
 | Data | Resumo |
 |---|---|
-| [06/12/2026](06-12-2026.md) | Avaliação e enxugamento da arquitetura (v1 → v3), organização de `docs/`, cronograma e tarefas por dia (aprovados); Dia 1 antecipado (fundação, 16 testes verdes) |
+| [06/12/2026](06-12-2026.md) | Avaliação e enxugamento da arquitetura (v1 → v3), organização de `docs/`, cronograma e tarefas por dia (aprovados); Dias 1 e 2 antecipados (fundação e banco, 52 testes verdes) |
