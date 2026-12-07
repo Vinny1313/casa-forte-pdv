@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Casa Forte PDV — Wireframes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800;112,900&amp;family=Atkinson+Hyperlegible:wght@400;700&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.lbl{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.disp{font-family:'Archivo',sans-serif;font-stretch:112%}
+</style>
+</helmet>
+<div style="width:1600px;height:1540px;box-sizing:border-box;padding:56px;background:#EEEBE6;color:#1E2A32;font-family:'Atkinson Hyperlegible',sans-serif;display:flex;flex-direction:column;gap:28px">
+<header style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #1E2A32;padding-bottom:20px">
+<div>
+<div class="lbl">05 · Wireframes de baixa fidelidade</div>
+<h2 class="disp" style="margin:8px 0 0;font-size:44px;font-weight:900">ESTRUTURA DAS TELAS</h2>
+</div>
+<p style="margin:0;max-width:560px;font-size:16px;line-height:1.45;text-align:right">Só estrutura e hierarquia, em cinza. A cor e a tipografia da marca entram depois, no front (Dia 5). Gerados no Stitch.</p>
+</header>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px">
+<figure style="margin:0;display:flex;flex-direction:column;gap:10px">
+<figcaption style="display:flex;gap:12px;align-items:baseline"><span class="lbl">A</span><b style="font-size:20px">Nova Venda</b><span style="font-size:15px">vitrine com foto, carrinho com unidade, à vista / a prazo</span></figcaption>
+<img src="/_blob/8a2192a7d6793a5b40cbad97fb6c5cf6" alt="Wireframe da tela Nova Venda" style="width:100%;height:584px;object-fit:contain;background:#FFFFFF;border:2px solid #1E2A32">
+</figure>
+<figure style="margin:0;display:flex;flex-direction:column;gap:10px">
+<figcaption style="display:flex;gap:12px;align-items:baseline"><span class="lbl">B</span><b style="font-size:20px">Produtos</b><span style="font-size:15px">coluna de foto, estoque baixo, foto no cadastro</span></figcaption>
+<img src="/_blob/77ec4f507e7dbf2cdfa7af18c5d6a591" alt="Wireframe da tela Produtos" style="width:100%;height:584px;object-fit:contain;background:#FFFFFF;border:2px solid #1E2A32">
+</figure>
+<figure style="margin:0;display:flex;flex-direction:column;gap:10px">
+<figcaption style="display:flex;gap:12px;align-items:baseline"><span class="lbl">C</span><b style="font-size:20px">Cliente — extrato</b><span style="font-size:15px">saldo devedor, pagamento, cobrança</span></figcaption>
+<img src="/_blob/ad0dffbe934841a7f00f129b3cbd9e59" alt="Wireframe do extrato do cliente" style="width:100%;height:584px;object-fit:contain;background:#FFFFFF;border:2px solid #1E2A32">
+</figure>
+<figure style="margin:0;display:flex;flex-direction:column;gap:10px">
+<figcaption style="display:flex;gap:12px;align-items:baseline"><span class="lbl">D</span><b style="font-size:20px">Resumo do dia</b><span style="font-size:15px">indicadores, alertas, últimas vendas</span></figcaption>
+<img src="/_blob/c1d510f5068a0269e5aea6003ea37363" alt="Wireframe do resumo do dia" style="width:100%;height:584px;object-fit:contain;background:#FFFFFF;border:2px solid #1E2A32">
+</figure>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":1540}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

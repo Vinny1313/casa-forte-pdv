@@ -61,6 +61,7 @@ def criar(db: Session, dados: ProdutoCriar) -> Produto:
         preco_venda=dados.preco_venda,
         estoque_minimo=dados.estoque_minimo,
         estoque_atual=Decimal("0.000"),
+        imagem=dados.imagem,
     )
     db.add(produto)
     if dados.estoque_inicial > 0:

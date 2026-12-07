@@ -108,7 +108,7 @@ def test_estoque_igual_ao_minimo_conta_como_baixo(client, seed) -> None:
 def test_ca12_inativo_fora_da_busca_de_venda(client, seed) -> None:
     ativos = [p["nome"] for p in client.get("/produtos?ativo=true").json()]
     assert "Argamassa AC-I" not in ativos
-    assert len(ativos) == 4
+    assert len(ativos) == 11  # 12 do seed menos a Argamassa
     assert "Argamassa AC-I" in [p["nome"] for p in client.get("/produtos").json()]
 
 
@@ -218,3 +218,27 @@ def test_editar_produto_inexistente_da_404(client) -> None:
 def test_entrada_falha_nao_deixa_movimentacao(client, seed, db) -> None:
     _entrada(client, seed["Cimento CP-II 50kg"].id, "2.5", seed["Ana"].id)
     assert db.scalar(select(func.count()).select_from(MovimentacaoEstoque)) == 0
+
+
+# --- Foto e base de demonstração ------------------------------------------------------------
+
+
+def test_seed_tem_ao_menos_dois_produtos_ativos_por_unidade(client, seed) -> None:
+    ativos = client.get("/produtos?ativo=true").json()
+    for unidade in ("UN", "KG", "M", "SACO"):
+        assert len([p for p in ativos if p["unidade"] == unidade]) >= 2, unidade
+    assert all(p["imagem"].startswith("/produtos/") for p in ativos)
+
+
+def test_produto_aceita_foto_guardada_no_front(client, seed) -> None:
+    corpo = {"nome": "Lixa 120", "unidade": "UN", "preco_venda": "1.50", "imagem": "/produtos/lixa-120.jpg"}
+    r = client.post("/produtos", json=corpo)
+    assert r.status_code == 201, r.text
+    assert r.json()["imagem"] == "/produtos/lixa-120.jpg"
+    assert client.post("/produtos", json={**corpo, "nome": "Lixa 80", "imagem": None}).json()["imagem"] is None
+
+
+def test_produto_recusa_foto_de_endereco_externo(client, seed) -> None:
+    for imagem in ("https://exemplo.com/a.jpg", "/produtos/../segredo.jpg", "javascript:alert(1)", "/produtos/a.svg"):
+        r = client.put(f"/produtos/{seed['Cimento CP-II 50kg'].id}", json={"imagem": imagem})
+        assert r.status_code == 422, imagem

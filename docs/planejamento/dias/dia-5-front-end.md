@@ -21,7 +21,7 @@ O front não tem testes automatizados nesta entrega (E2E com Playwright está no
 
 **Arquivos:**
 - Criar: `frontend/Dockerfile`, `frontend/package.json`, `frontend/next.config.mjs`, `frontend/src/app/layout.jsx`, `frontend/src/app/globals.css`
-- Criar: `frontend/src/services/api.js`, `frontend/src/lib/formato.js`, `frontend/src/components/SeletorVendedor.jsx`, `frontend/src/components/ui/` (`Botao.jsx`, `Campo.jsx`, `Tabela.jsx`, `Alerta.jsx`, `Modal.jsx`)
+- Criar: `frontend/src/services/api.js`, `frontend/src/lib/formato.js`, `frontend/src/components/SeletorVendedor.jsx`, `frontend/src/components/BotaoTema.jsx`, `frontend/src/components/ui/` (`Botao.jsx`, `Campo.jsx`, `Tabela.jsx`, `Alerta.jsx`, `Modal.jsx`)
 - Criar: `frontend/src/app/vendedores/page.jsx`
 - Modificar: `docker-compose.yml` (serviço `frontend` na porta `3000`, `depends_on: backend: condition: service_healthy`)
 
@@ -32,11 +32,13 @@ O front não tem testes automatizados nesta entrega (E2E com Playwright está no
   - `SeletorVendedor`: lê `GET /vendedores?ativo=true`. Guarda `vendedorId` em `localStorage["casaforte.vendedor"]`. Se o id salvo não estiver entre os ativos, limpa. Expõe `useVendedor() -> { vendedor, setVendedor }` por contexto.
   - `next.config.mjs`: `rewrites` de `/api/:path*` para `http://backend:8000/:path*`. Headers `X-Frame-Options: DENY` e `X-Content-Type-Options: nosniff`.
   - Layout: barra superior com navegação (Resumo, Nova Venda, Vendas, Produtos, Clientes, Fiado, Vendedores) e o seletor à direita. Fonte base de 18 px e alto contraste (§10).
+  - **Identidade visual:** cores, fontes e logotipo de [`docs/identidade-visual/`](../../identidade-visual/README.md). Foto do produto (`imagem`) nos cartões e tabelas, com um quadro vazio quando não houver foto.
+  - **Tema claro e escuro:** tokens em variáveis CSS no `globals.css`, trocados por `data-tema="escuro"` no `<html>`, e `@custom-variant dark` do Tailwind 4 apontando para esse atributo. O Next não traz troca de tema pronta, e uma biblioteca para isso não se paga aqui: um script curto no `<head>` do `layout.jsx` aplica o tema antes da primeira pintura (sem piscar), lendo `localStorage["casaforte.tema"]` ou, na falta dele, `prefers-color-scheme`. `BotaoTema.jsx` na barra alterna e salva.
 
 - [ ] **Passo 1:** criar o projeto (Next 16.5.0, React 19.3.1, Tailwind 4.3.5, JSX, App Router) e fixar as versões no `package.json`.
 - [ ] **Passo 2:** implementar as interfaces acima e a tela `/vendedores` (listar, adicionar, inativar).
 - [ ] **Passo 3:** `npm run build`. Esperado: sem erros.
-- [ ] **Passo 4:** `docker compose up -d --build` e abrir `http://localhost:3000`. Roteiro: o seletor mostra os 4 vendedores do seed; a escolha sobrevive a um F5; inativar "Carlos" o remove do seletor; se Carlos estava escolhido, o seletor volta a pedir escolha.
+- [ ] **Passo 4:** `docker compose up -d --build` e abrir `http://localhost:3000`. Roteiro: o seletor mostra os 4 vendedores do seed; o botão de tema alterna entre claro e escuro, a escolha sobrevive a um F5 e a página não pisca no tema errado ao carregar; a escolha sobrevive a um F5; inativar "Carlos" o remove do seletor; se Carlos estava escolhido, o seletor volta a pedir escolha.
 - [ ] **Passo 5:** commit `feat(front): layout, cliente da API e seletor de vendedor`.
 
 ### Tarefa 13: Telas de produtos e clientes

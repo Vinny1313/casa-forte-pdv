@@ -48,7 +48,7 @@ def test_seed_rodar_duas_vezes_nao_duplica(db: Session) -> None:
     seed.executar(db)
     primeira = _contagens(db)
     seed.executar(db)
-    assert _contagens(db) == primeira == (4, 5, 1)
+    assert _contagens(db) == primeira == (4, 12, 1)
 
 
 def test_seed_nao_sobrescreve_dado_alterado(db: Session) -> None:
@@ -74,4 +74,4 @@ def test_seed_nao_recria_produto_renomeado(db: Session) -> None:
     db.flush()
     seed.executar(db)
     assert db.scalar(select(Produto).where(Produto.nome == "Cimento CP-II 50kg")) is None
-    assert _contagens(db) == (4, 5, 1)
+    assert _contagens(db) == (4, 12, 1)
