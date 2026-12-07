@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+/* dark: do Tailwind segue o botão de tema (data-tema no <html>), não só o sistema operacional. */
+@custom-variant dark (&:where([data-tema="escuro"], [data-tema="escuro"] *));
+
+/* Tokens da identidade visual (docs/identidade-visual/README.md). O tema escuro troca só os valores. */
+:root {
+  --fundo: #eeebe6;
+  --superficie: #ffffff;
+  --superficie-2: #f6f4f1;
+  --texto: #1e2a32;
+  --texto-secundario: #5a646b;
+  --borda: #c9c4bc;
+  --borda-forte: #1e2a32;
+  --barra: #1e2a32;
+  --barra-controle: #2e3d47;
+  --texto-barra: #ffffff;
+  --acao: #d9480f;
+  --texto-acao: #ffffff;
+  --destaque: #f76707;
+  --sucesso: #2b8a3e;
+  --texto-sucesso: #ffffff;
+  --alerta: #fab005;
+  --texto-alerta: #1e2a32;
+  --alerta-suave: #fff3d1;
+  --erro: #c92a2a;
+  --erro-suave: #ffe3e3;
+  color-scheme: light;
+}
+
+[data-tema="escuro"] {
+  --fundo: #12191e;
+  --superficie: #1e2a32;
+  --superficie-2: #24323c;
+  --texto: #eeebe6;
+  --texto-secundario: #a7b0b6;
+  --borda: #33434e;
+  --borda-forte: #eeebe6;
+  --barra: #0b1013;
+  --barra-controle: #1e2a32;
+  --texto-barra: #eeebe6;
+  --acao: #f76707;
+  --texto-acao: #12191e;
+  --destaque: #f76707;
+  --sucesso: #40c057;
+  --texto-sucesso: #12191e;
+  --alerta: #fab005;
+  --texto-alerta: #1e2a32;
+  --alerta-suave: #3a3218;
+  --erro: #ff8787;
+  --erro-suave: #3b1d1d;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-fundo: var(--fundo);
+  --color-superficie: var(--superficie);
+  --color-superficie-2: var(--superficie-2);
+  --color-texto: var(--texto);
+  --color-texto-secundario: var(--texto-secundario);
+  --color-borda: var(--borda);
+  --color-borda-forte: var(--borda-forte);
+  --color-barra: var(--barra);
+  --color-barra-controle: var(--barra-controle);
+  --color-texto-barra: var(--texto-barra);
+  --color-acao: var(--acao);
+  --color-texto-acao: var(--texto-acao);
+  --color-destaque: var(--destaque);
+  --color-sucesso: var(--sucesso);
+  --color-texto-sucesso: var(--texto-sucesso);
+  --color-alerta: var(--alerta);
+  --color-texto-alerta: var(--texto-alerta);
+  --color-alerta-suave: var(--alerta-suave);
+  --color-erro: var(--erro);
+  --color-erro-suave: var(--erro-suave);
+
+  --font-sans: var(--fonte-interface), system-ui, sans-serif;
+  --font-titulo: var(--fonte-titulo), var(--fonte-interface), sans-serif;
+  --font-mono: var(--fonte-mono), ui-monospace, monospace;
+}
+
+/* Fonte base de 18 px (§10): rem do Tailwind passa a valer 18 px. */
+html {
+  font-size: 18px;
+}
+
+body {
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: var(--font-sans);
+  line-height: 1.45;
+}
+
+/* Foco sempre visível para quem usa o teclado no balcão. */
+:focus-visible {
+  outline: 3px solid var(--destaque);
+  outline-offset: 2px;
+}
+
+dialog::backdrop {
+  background: rgb(11 16 19 / 0.6);
+}
+
+.titulo-marca {
+  font-family: var(--font-titulo);
+  font-stretch: 112%;
+}

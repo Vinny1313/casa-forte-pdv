@@ -30,4 +30,6 @@ class Produto(Base):
     estoque_atual: Mapped[Decimal] = mapped_column(Numeric(10, 3), default=Decimal("0"), server_default="0")
     estoque_minimo: Mapped[Decimal] = mapped_column(Numeric(10, 3), default=Decimal("0"), server_default="0")
     ativo: Mapped[bool] = mapped_column(default=True, server_default=true())
+    # Caminho da foto servida pelo front (frontend/public/produtos/). Sem foto, a tela mostra um quadro vazio.
+    imagem: Mapped[str | None] = mapped_column(String(120), default=None)
     criado_em: Mapped[datetime] = criado_em()
