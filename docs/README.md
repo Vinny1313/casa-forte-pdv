@@ -95,7 +95,7 @@ Três diagramas em Mermaid, que o GitHub mostra como imagem:
 
 > **[Ler o histórico completo](arquitetura/historico/arquitetura-robusta/README.md)**
 
-As versões v1 e v2 do documento mestre, guardadas como projeção para o futuro, e a avaliação da v1 que levou à v2. A página traz uma tabela de **gatilhos**: a situação real que justificaria trazer cada peça de volta, como o PIN do dono, o login com perfis e o deploy. A v3 foi desenhada para crescer até a v2 sem reescrita.
+As versões v1 e v2 do documento mestre, guardadas como projeção para o futuro, e a avaliação da v1 que levou à v2. A página traz uma tabela de **gatilhos**: a situação real que justificaria trazer cada peça de volta, como o PIN do dono, o login com perfis e o deploy. A v3 foi desenhada para crescer até a v2 sem reescrita. A v1 nasceu de uma [conversa no Google Gemini](https://share.gemini.google/prp9oZByukf9), onde as primeiras ideias e opções de stack foram exploradas; as escolhas finais foram feitas depois e estão justificadas no diário de 06/12 e no ADR-012.
 
 ## Identidade visual
 
