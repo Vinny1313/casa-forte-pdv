@@ -67,7 +67,7 @@ def test_erro_negocio_formato(client):
 - [ ] **Passo 1:** configurar o Alembic lendo a URL de `settings` (nunca do `alembic.ini`) e com `target_metadata = Base.metadata`.
 - [ ] **Passo 2:** no `conftest.py`, fixture de sessão que roda `command.upgrade(cfg, "head")` contra `casaforte_test`.
 - [ ] **Passo 3:** `docker compose exec backend pytest -v`. Esperado: 2 passed, com a migração aplicada sem erro.
-- [ ] **Passo 4:** escrever o `ci.yml`. O job `frontend` fica com `if: hashFiles('frontend/package.json') != ''`.
+- [ ] **Passo 4:** escrever o `ci.yml`. No job `frontend`, cada passo depois do checkout leva `if: hashFiles('frontend/package.json') != ''`. O GitHub não aceita `hashFiles` no `if` do job (correção da revisão do Dia 1).
 - [ ] **Passo 5:** commit `ci: alembic e pipeline do GitHub Actions`. Quando houver repositório remoto, conferir o CI verde.
 
 ---

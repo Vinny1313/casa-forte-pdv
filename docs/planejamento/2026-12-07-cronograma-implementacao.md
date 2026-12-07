@@ -51,6 +51,8 @@
 |---|---|---|
 | `ENTRADA_INVALIDA` | 422 | Primeira mensagem de validação do Pydantic, traduzida |
 | `NAO_ENCONTRADO` | 404 | `"<Entidade> não encontrado."` |
+| `METODO_NAO_PERMITIDO` | 405 | `"Operação não permitida neste endereço."` |
+| `ERRO_INTERNO` | 500 | `"Erro inesperado. Tente de novo."` (qualquer exceção não tratada) |
 | `VENDEDOR_INVALIDO` | 422 | `"Escolha um vendedor ativo no topo da tela."` |
 | `QUANTIDADE_FRACIONADA` | 422 | `"<Produto> é vendido em <unidade>: informe uma quantidade inteira."` |
 | `ESTOQUE_INSUFICIENTE` | 409 | `"Estoque insuficiente: <Produto> — pedido <q>, disponível <d>."` |

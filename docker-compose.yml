@@ -8,13 +8,14 @@ services:
     volumes:
       - dados_db:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 3s
       timeout: 3s
       retries: 20
 
   backend:
     build: ./backend
+    restart: on-failure
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       DATABASE_URL_TEST: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/casaforte_test
