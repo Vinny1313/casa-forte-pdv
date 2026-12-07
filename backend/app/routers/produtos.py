@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.schemas.comum import SEM_BYTE_NULO
 from app.schemas.produto import EntradaEstoque, MovimentacaoSaida, ProdutoAtualizar, ProdutoCriar, ProdutoSaida
 from app.services import produtos
 
@@ -12,7 +13,7 @@ router = APIRouter(prefix="/produtos", tags=["produtos"])
 
 @router.get("", response_model=list[ProdutoSaida])
 def listar(
-    q: Annotated[str | None, Query(max_length=100)] = None,
+    q: Annotated[str | None, Query(max_length=100, pattern=SEM_BYTE_NULO)] = None,
     estoque_baixo: bool | None = None,
     ativo: bool | None = None,
     db: Session = Depends(get_db),

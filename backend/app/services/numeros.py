@@ -28,7 +28,10 @@ def _trocar_separadores(texto: str) -> str:
 
 
 def formatar_reais(valor: Decimal) -> str:
-    return "R$ " + _trocar_separadores(f"{arredondar_dinheiro(valor):,.2f}")
+    """R$ 1.250,00; negativo como -R$ 1.250,50 (e nunca "R$ -0,00")."""
+    arredondado = arredondar_dinheiro(valor)
+    sinal = "-" if arredondado < 0 else ""
+    return f"{sinal}R$ " + _trocar_separadores(f"{abs(arredondado):,.2f}")
 
 
 def formatar_qtd(quantidade: Decimal) -> str:

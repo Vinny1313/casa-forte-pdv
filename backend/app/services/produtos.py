@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.errors import nao_encontrado
 from app.models import MovimentacaoEstoque, Produto
+from app.schemas.comum import id_existe_no_banco
 from app.schemas.produto import ProdutoAtualizar, ProdutoCriar
 from app.services.busca import escapar_like
 from app.services.numeros import validar_quantidade
@@ -12,9 +13,12 @@ from app.services.vendedores import obter_vendedor_ativo
 
 
 def obter(db: Session, produto_id: int, *, bloquear: bool = False) -> Produto:
+    if not id_existe_no_banco(produto_id):
+        raise nao_encontrado("Produto")
     consulta = select(Produto).where(Produto.id == produto_id)
     if bloquear:
-        consulta = consulta.with_for_update()
+        # populate_existing: se o produto já estava na sessão, recarrega o saldo lido sob o bloqueio.
+        consulta = consulta.with_for_update().execution_options(populate_existing=True)
     produto = db.scalar(consulta)
     if produto is None:
         raise nao_encontrado("Produto")
@@ -56,7 +60,7 @@ def criar(db: Session, dados: ProdutoCriar) -> Produto:
         unidade=dados.unidade,
         preco_venda=dados.preco_venda,
         estoque_minimo=dados.estoque_minimo,
-        estoque_atual=Decimal("0"),
+        estoque_atual=Decimal("0.000"),
     )
     db.add(produto)
     if dados.estoque_inicial > 0:

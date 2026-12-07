@@ -1,10 +1,15 @@
 """Formato único de erro da API: {"erro": "<CODIGO>", "mensagem": "<texto para o atendente>"}."""
 
+import logging
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import DataError, IntegrityError
 from starlette.exceptions import HTTPException as StarletteHTTPException
+
+
+_log = logging.getLogger(__name__)
 
 
 class ErroNegocio(Exception):
@@ -53,6 +58,10 @@ _TRADUCOES = {
     "datetime_from_date_parsing": "deve ser uma data e hora válidas",
     "extra_forbidden": "campo não permitido",
     "float_parsing": "deve ser um número",
+    "finite_number": "deve ser um número",
+    "int_type": "deve ser um número inteiro",
+    "int_from_float": "deve ser um número inteiro",
+    "model_attributes_type": "deve ser um objeto",
 }
 
 _HTTP = {
@@ -125,7 +134,8 @@ def traduzir_validacao(erro: dict) -> str:
     elif tipo in _TRADUCOES:
         texto = _TRADUCOES[tipo].format_map(_CtxSeguro(ctx))
     else:
-        texto = erro.get("msg", "valor inválido")
+        _log.warning("Validação sem tradução: %s (%s)", tipo, erro.get("msg"))
+        texto = "valor inválido"
     return f"{campo}: {texto}."
 
 

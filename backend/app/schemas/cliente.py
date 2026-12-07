@@ -8,19 +8,20 @@ from pydantic import BeforeValidator
 from app.schemas.comum import Entrada, Saida, Texto
 
 
-def _so_digitos(valor: object) -> object:
-    return re.sub(r"\D", "", valor) if isinstance(valor, str) else valor
+def so_digitos(valor: object) -> object:
+    # [^0-9] e não \D: \D aceitaria dígitos de outros alfabetos ("９２…"), que o CHECK do banco recusa.
+    return re.sub(r"[^0-9]", "", valor) if isinstance(valor, str) else valor
 
 
 def _telefone(valor: object) -> object:
-    valor = _so_digitos(valor)
+    valor = so_digitos(valor)
     if isinstance(valor, str) and len(valor) not in (10, 11):
         raise ValueError("informe DDD e número (10 ou 11 dígitos)")
     return valor
 
 
 def _cpf_cnpj(valor: object) -> object:
-    valor = _so_digitos(valor)
+    valor = so_digitos(valor)
     if valor == "":
         return None  # campo deixado em branco no formulário
     if isinstance(valor, str) and len(valor) not in (11, 14):

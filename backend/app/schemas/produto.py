@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import computed_field
 
-from app.schemas.comum import Dinheiro, Entrada, Quantidade, QuantidadeOuZero, Saida, Texto
+from app.schemas.comum import Dinheiro, Entrada, Id, Quantidade, QuantidadeOuZero, Saida, Texto
 from app.schemas.vendedor import VendedorSaida
 
 Unidade = Literal["UN", "KG", "M", "SACO"]
@@ -14,9 +14,9 @@ class ProdutoCriar(Entrada):
     nome: Texto(120)
     unidade: Unidade
     preco_venda: Dinheiro
-    estoque_minimo: QuantidadeOuZero = Decimal("0")
-    estoque_inicial: QuantidadeOuZero = Decimal("0")
-    vendedor_id: int | None = None  # obrigatório quando há estoque inicial (vira uma ENTRADA)
+    estoque_minimo: QuantidadeOuZero = Decimal("0.000")
+    estoque_inicial: QuantidadeOuZero = Decimal("0.000")
+    vendedor_id: Id | None = None  # obrigatório quando há estoque inicial (vira uma ENTRADA)
 
 
 class ProdutoAtualizar(Entrada):
@@ -46,7 +46,7 @@ class ProdutoSaida(Saida):
 
 class EntradaEstoque(Entrada):
     quantidade: Quantidade
-    vendedor_id: int
+    vendedor_id: Id
 
 
 class MovimentacaoSaida(Saida):
