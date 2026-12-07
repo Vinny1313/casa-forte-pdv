@@ -131,3 +131,39 @@ def test_duas_abas_cancelam_a_mesma_venda_ao_mesmo_tempo(produto_com_1_unidade) 
             .where(MovimentacaoEstoque.tipo == "ESTORNO_CANCELAMENTO")
         )
         assert s.scalar(estornos) == 1
+
+
+def test_dois_pagamentos_ao_mesmo_tempo_nao_passam_do_saldo(produto_com_1_unidade) -> None:
+    # RN06: saldo 100; dois caixas recebem 80 juntos. Só um passa; o saldo nunca fica negativo.
+    from app.models import Cliente
+    from app.services import fiado
+
+    _, vendedor_ids = produto_com_1_unidade
+    with SessionTest() as s:
+        cliente = Cliente(nome="João", telefone="92999990000", saldo_devedor=Decimal("100.00"))
+        s.add(cliente)
+        s.commit()
+        cliente_id = cliente.id
+
+    barreira = threading.Barrier(2)
+    resultados: list[object] = []
+
+    def caixa(vendedor_id: int) -> None:
+        with SessionTest() as s:
+            barreira.wait()
+            try:
+                resultados.append(fiado.registrar_pagamento(s, cliente_id, Decimal("80.00"), vendedor_id))
+            except ErroNegocio as erro:
+                resultados.append(erro)
+
+    threads = [threading.Thread(target=caixa, args=(v,)) for v in vendedor_ids]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(timeout=30)
+
+    erros = [r for r in resultados if isinstance(r, ErroNegocio)]
+    assert len(resultados) == 2
+    assert len(erros) == 1 and erros[0].codigo == "PAGAMENTO_MAIOR_QUE_SALDO"
+    with SessionTest() as s:
+        assert s.get(Cliente, cliente_id).saldo_devedor == Decimal("20.00")
