@@ -1,0 +1,11 @@
+# Diário de bordo — Casa Forte PDV
+
+Um arquivo por dia de trabalho, no formato `DD-MM-AAAA.md`. Cada arquivo tem o cabeçalho (data, local, participantes e turnos), a descrição das atividades de cada turno (numeradas em sequência), as decisões, os pontos de atenção e as pendências.
+
+Para um dia novo, copie o [`_modelo.md`](_modelo.md).
+
+**Quando registrar:** no fim de cada dia de trabalho, e sempre que o autor revisar ou aprovar uma atividade (documento, plano, tarefa). A revisão entra no diário do dia em que aconteceu, com o que foi aprovado ou mudado.
+
+| Data | Resumo |
+|---|---|
+| [06/12/2026](06-12-2026.md) | Avaliação e enxugamento da arquitetura (v1 → v3), organização de `docs/`, cronograma e tarefas por dia (aprovados) |

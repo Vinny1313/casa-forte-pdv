@@ -1,0 +1,15 @@
+# Segredos e ambiente local
+.env
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Node / Next.js
+node_modules/
+.next/
+
+# Artefatos locais da execução do plano
+.superpowers/
