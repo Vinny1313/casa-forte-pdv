@@ -63,3 +63,15 @@ export function totalCarrinho(itens) {
 export function excedeEstoque(item) {
   return emMilesimos(item.quantidade) > emMilesimos(item.produto.estoque_atual);
 }
+
+// Valor em reais digitado (pagamento de fiado). Devolve { valor: "1250.50" } ou { erro }.
+export function lerDinheiro(texto) {
+  const lido = parseDecimal(texto);
+  if (lido === null) return { erro: "Informe o valor, por exemplo 100 ou 150,50." };
+  const [inteiro, decimal = ""] = lido.split(".");
+  if (decimal.replace(/0+$/, "").length > 2) return { erro: "Use no máximo 2 casas para os centavos." };
+  if (inteiro.replace(/^0+/, "").length > 8) return { erro: "Valor grande demais." };
+  const centavos = emCentavos(lido);
+  if (centavos <= 0n) return { erro: "O valor precisa ser maior que zero." };
+  return { valor: deCentavos(centavos) };
+}

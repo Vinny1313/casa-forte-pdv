@@ -52,3 +52,10 @@ test("avisa quando a quantidade passa do disponível", () => {
   assert.equal(excedeEstoque({ produto: cimento, quantidade: "12" }), true);
   assert.equal(excedeEstoque({ produto: cimento, quantidade: "10" }), false);
 });
+
+test("valor em reais: vírgula, milhar e no máximo 2 casas", async () => {
+  const { lerDinheiro } = await import("./carrinho.js");
+  assert.deepEqual(lerDinheiro("100"), { valor: "100.00" });
+  assert.deepEqual(lerDinheiro("1.250,5"), { valor: "1250.50" });
+  for (const texto of ["", "0", "0,00", "1,999", "abc", "-5"]) assert.ok(lerDinheiro(texto).erro, texto);
+});

@@ -105,3 +105,22 @@ dialog::backdrop {
   font-family: var(--font-titulo);
   font-stretch: 112%;
 }
+
+/* Impressão (comprovante de retirada, §4.3): só o papel, sem a navegação e sem cor de fundo. */
+@media print {
+  .nao-imprimir {
+    display: none !important;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+  @page {
+    margin: 12mm;
+  }
+}
