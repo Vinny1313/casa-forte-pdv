@@ -9,14 +9,25 @@ const SUFIXO = {
   KG: ["kg", "kg"],
 };
 
-// "7,5" -> "7.5"; "1.250,5" -> "1250.5". Devolve null quando não é um número positivo ou zero.
-// Fica como texto para o valor chegar à API exatamente como foi digitado.
+// Número digitado como no Brasil: vírgula decimal e ponto de milhar.
+// "7,5" -> "7.5"; "1.250" -> "1250"; "1.250,50" -> "1250.50"; ",5" -> "0.5".
+// Ponto fora do lugar do milhar ("1.25", "12.5,5") é recusado em vez de adivinhado:
+// ler "1.250" como 1,25 gravaria um preço mil vezes menor sem ninguém perceber.
+// Devolve texto (não float) para o valor chegar à API exatamente como foi digitado; null se não for número >= 0.
+const INTEIRO = /^(\d+|\d{1,3}(\.\d{3})+)$/;
+
 export function parseDecimal(texto) {
   if (texto === null || texto === undefined) return null;
-  let valor = String(texto).trim().replace(/\s/g, "");
+  const valor = String(texto).replace(/\s/g, "");
   if (valor === "") return null;
-  if (valor.includes(",")) valor = valor.replace(/\./g, "").replace(",", ".");
-  return /^\d+(\.\d+)?$/.test(valor) ? valor : null;
+  const partes = valor.split(",");
+  if (partes.length > 2) return null;
+  let [inteiro, decimal] = partes;
+  if (inteiro === "" && decimal !== undefined) inteiro = "0";
+  if (!INTEIRO.test(inteiro)) return null;
+  if (decimal !== undefined && !/^\d+$/.test(decimal)) return null;
+  const semMilhar = inteiro.replace(/\./g, "");
+  return decimal === undefined ? semMilhar : `${semMilhar}.${decimal}`;
 }
 
 const numero = (casas) =>

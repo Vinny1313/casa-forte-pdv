@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react";
 // prende o foco dentro dele e fecha com Esc, sem biblioteca.
 export default function Modal({ aberto, titulo, onFechar, rodape, largura = "max-w-xl", children }) {
   const ref = useRef(null);
+  const cliqueComecouFora = useRef(false);
 
   useEffect(() => {
     const dialogo = ref.current;
@@ -26,8 +27,14 @@ export default function Modal({ aberto, titulo, onFechar, rodape, largura = "max
         evento.preventDefault();
         onFechar();
       }}
+      // Fecha ao clicar fora só se o clique começou fora: selecionar texto num campo e soltar
+      // o mouse fora do painel também gera um "click" no <dialog>, e apagaria o que foi digitado.
+      onMouseDown={(evento) => {
+        cliqueComecouFora.current = evento.target === ref.current;
+      }}
       onClick={(evento) => {
-        if (evento.target === ref.current) onFechar();
+        if (evento.target === ref.current && cliqueComecouFora.current) onFechar();
+        cliqueComecouFora.current = false;
       }}
       className={`m-0 ml-auto h-dvh max-h-dvh w-full ${largura} border-0 border-l-4 border-borda-forte bg-superficie p-0 text-texto`}
     >
