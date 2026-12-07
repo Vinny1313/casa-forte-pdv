@@ -8,14 +8,16 @@ from alembic.config import Config
 from fastapi import APIRouter, Depends
 from fastapi.testclient import TestClient
 from pydantic import BaseModel, Field, field_validator
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
+from app import seed as seed_dados
 from app.config import settings
 from app.database import get_db
 from app.errors import ErroNegocio
 from app.main import app
+from app.models import Cliente, Produto, Vendedor
 from app.models.base import Base
 
 engine_test = create_engine(settings.database_url_test)
@@ -127,3 +129,13 @@ def client(db: Session) -> Iterator[TestClient]:
     with TestClient(app) as c:
         yield c
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def seed(db: Session) -> dict:
+    """Aplica o seed e devolve {nome: objeto} com vendedores, produtos e cliente."""
+    seed_dados.executar(db)
+    objetos: dict = {}
+    for modelo in (Vendedor, Produto, Cliente):
+        objetos.update({o.nome: o for o in db.scalars(select(modelo))})
+    return objetos
