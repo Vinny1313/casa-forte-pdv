@@ -16,7 +16,7 @@ const FORMAS = [
 ];
 
 // Painel da direita: forma de pagamento, cliente (obrigatório a prazo, RN04), total e "Finalizar Venda".
-export default function Pagamento({ forma, onForma, cliente, onCliente, total, motivoBloqueio, salvando, erro, onFinalizar }) {
+export default function Pagamento({ forma, onForma, cliente, onCliente, bloqueado = false, total, motivoBloqueio, salvando, erro, onFinalizar }) {
   const [cadastro, setCadastro] = useState(false);
   const aPrazo = forma === "A_PRAZO";
 
@@ -33,6 +33,7 @@ export default function Pagamento({ forma, onForma, cliente, onCliente, total, m
                 type="button"
                 aria-pressed={escolhida}
                 onClick={() => onForma(f.valor)}
+                disabled={bloqueado}
                 className={`border-2 px-3 py-3 font-bold ${escolhida ? "border-barra bg-barra text-texto-barra" : "border-borda-forte bg-superficie-2 text-texto-secundario hover:text-texto"}`}
               >
                 {f.rotulo}
@@ -57,12 +58,12 @@ export default function Pagamento({ forma, onForma, cliente, onCliente, total, m
                 </span>
               )}
             </div>
-            <Botao tamanho="pequeno" onClick={() => onCliente(null)}>
+            <Botao tamanho="pequeno" onClick={() => onCliente(null)} disabled={bloqueado}>
               Trocar
             </Botao>
           </div>
         ) : (
-          <EscolhaCliente onEscolher={onCliente} onCadastrar={() => setCadastro(true)} />
+          <EscolhaCliente bloqueado={bloqueado} onEscolher={onCliente} onCadastrar={() => setCadastro(true)} />
         )}
       </div>
 
@@ -108,7 +109,7 @@ export default function Pagamento({ forma, onForma, cliente, onCliente, total, m
   );
 }
 
-function EscolhaCliente({ onEscolher, onCadastrar }) {
+function EscolhaCliente({ bloqueado, onEscolher, onCadastrar }) {
   const [busca, setBusca] = useState("");
   const termo = useBuscaDebounce(busca.trim());
   const [resultados, setResultados] = useState([]);
@@ -144,9 +145,12 @@ function EscolhaCliente({ onEscolher, onCadastrar }) {
           maxLength={100}
           placeholder="Nome ou telefone…"
           aria-label="Buscar cliente por nome ou telefone"
+          disabled={bloqueado}
           className={`${classeEntrada} flex-1`}
         />
-        <Botao onClick={onCadastrar}>+ Cadastro rápido</Botao>
+        <Botao onClick={onCadastrar} disabled={bloqueado}>
+          + Cadastro rápido
+        </Botao>
       </div>
       <Alerta tipo="erro">{erro}</Alerta>
       {termo && resultados.length === 0 && !erro && (

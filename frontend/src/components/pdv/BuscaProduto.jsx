@@ -7,12 +7,16 @@ import { classeEntrada } from "@/components/ui/Campo";
 import { useBuscaDebounce } from "@/hooks/useBuscaDebounce";
 import { api, mensagemDeErro } from "@/services/api";
 import { qtd, reais } from "@/lib/formato";
+import { escolherNoEnter } from "@/lib/pdv";
 
 // Busca do PDV: só produtos ativos (RN07). Enter adiciona o primeiro resultado (§10).
-export default function BuscaProduto({ onAdicionar, refBusca }) {
+export default function BuscaProduto({ onAdicionar, refBusca, bloqueado = false }) {
   const [busca, setBusca] = useState("");
   const termo = useBuscaDebounce(busca.trim());
   const [produtos, setProdutos] = useState([]);
+  const [termoCarregado, setTermoCarregado] = useState(null); // de qual busca é a lista na tela
+  const [semResultado, setSemResultado] = useState(null);
+  const adicionando = useRef(false);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState(null);
   const pedido = useRef(0);
@@ -24,6 +28,7 @@ export default function BuscaProduto({ onAdicionar, refBusca }) {
       const dados = await api.get("/produtos", { ativo: true, q: termo || undefined });
       if (meu === pedido.current) {
         setProdutos(dados);
+        setTermoCarregado(termo);
         setErro(null);
       }
     } catch (e) {
@@ -40,20 +45,27 @@ export default function BuscaProduto({ onAdicionar, refBusca }) {
   async function teclou(evento) {
     if (evento.key !== "Enter") return;
     evento.preventDefault();
-    // Quem digitou e apertou Enter antes do debounce quer o resultado do que digitou, não o da busca anterior.
-    let lista = produtos;
+    if (adicionando.current) return; // Enter repetido enquanto a busca responde: adiciona uma vez só
     const digitado = busca.trim();
-    if (digitado !== termo) {
-      try {
-        lista = await api.get("/produtos", { ativo: true, q: digitado || undefined });
-      } catch (e) {
-        setErro(mensagemDeErro(e));
-        return;
+    let escolha = escolherNoEnter({ digitado, termoCarregado, produtos });
+    adicionando.current = true;
+    try {
+      if (escolha.acao === "buscar") {
+        const lista = await api.get("/produtos", { ativo: true, q: digitado });
+        escolha = escolherNoEnter({ digitado, termoCarregado: digitado, produtos: lista });
       }
-    }
-    if (lista.length > 0) {
-      onAdicionar(lista[0]);
-      setBusca("");
+      if (escolha.acao === "adicionar") {
+        onAdicionar(escolha.produto);
+        setSemResultado(null);
+        // Só limpa se ninguém digitou outra coisa enquanto a busca respondia.
+        setBusca((atual) => (atual.trim() === digitado ? "" : atual));
+      } else if (escolha.acao === "nada") {
+        setSemResultado(`Nenhum produto ativo com "${digitado}".`);
+      }
+    } catch (e) {
+      setErro(mensagemDeErro(e));
+    } finally {
+      adicionando.current = false;
     }
   }
 
@@ -63,8 +75,12 @@ export default function BuscaProduto({ onAdicionar, refBusca }) {
         ref={refBusca}
         type="search"
         value={busca}
-        onChange={(e) => setBusca(e.target.value)}
+        onChange={(e) => {
+          setBusca(e.target.value);
+          setSemResultado(null);
+        }}
         onKeyDown={teclou}
+        disabled={bloqueado}
         maxLength={100}
         placeholder="Buscar produto… (Enter adiciona o primeiro)"
         aria-label="Buscar produto"
@@ -72,6 +88,7 @@ export default function BuscaProduto({ onAdicionar, refBusca }) {
         autoFocus
       />
       <Alerta tipo="erro">{erro}</Alerta>
+      <Alerta tipo="aviso">{semResultado}</Alerta>
 
       {!carregando && produtos.length === 0 && !erro && (
         <p className="border-2 border-dashed border-borda p-4 text-texto-secundario">
@@ -96,7 +113,8 @@ export default function BuscaProduto({ onAdicionar, refBusca }) {
                   <button
                     type="button"
                     onClick={() => onAdicionar(p)}
-                    className="border-2 border-borda-forte bg-superficie-2 px-2 py-1 text-[0.85rem] font-bold hover:bg-acao hover:text-texto-acao"
+                    disabled={bloqueado}
+                    className="border-2 border-borda-forte bg-superficie-2 px-2 py-1 text-[0.85rem] font-bold hover:bg-acao hover:text-texto-acao disabled:cursor-not-allowed disabled:opacity-55"
                     aria-label={`Adicionar ${p.nome}`}
                   >
                     + Adicionar

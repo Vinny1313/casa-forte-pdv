@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import Cabecalho from "@/components/Cabecalho";
 import BuscaProduto from "@/components/pdv/BuscaProduto";
@@ -7,11 +8,15 @@ import Carrinho from "@/components/pdv/Carrinho";
 import Confirmacao from "@/components/pdv/Confirmacao";
 import Pagamento from "@/components/pdv/Pagamento";
 import { useVendedor } from "@/components/SeletorVendedor";
+import Alerta from "@/components/ui/Alerta";
+import Botao from "@/components/ui/Botao";
 import { api, mensagemDeErro } from "@/services/api";
 import { adicionarItem, lerQuantidade, totalCarrinho } from "@/lib/carrinho";
 import { novaChave } from "@/lib/chave";
+import { apagarRascunho, lerRascunho, salvarRascunho, tentativaIncerta } from "@/lib/pdv";
 
 const comVirgula = (valor) => valor.replace(".", ",");
+const armazenamento = () => (typeof window === "undefined" ? null : window.sessionStorage);
 
 // A venda no balcão (§4.1).
 export default function NovaVenda() {
@@ -21,16 +26,38 @@ export default function NovaVenda() {
   const [cliente, setCliente] = useState(null);
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState(null);
-  const [concluida, setConcluida] = useState(null);
+  // A última tentativa ficou sem resposta: talvez a venda já esteja gravada. O carrinho trava
+  // até reenviar (a mesma chave devolve a venda gravada) ou descartar.
+  const [incerta, setIncerta] = useState(false);
+  const [recuperada, setRecuperada] = useState(false);
+  const [concluida, setConcluida] = useState(null); // { venda, repetida }
+  const [pronta, setPronta] = useState(false);
+  // Uma chave por venda (§7.2): criada no primeiro envio, a mesma em toda nova tentativa
+  // (inclusive depois de recarregar a página) e trocada só depois de uma venda concluída.
   const chave = useRef(null);
   const refBusca = useRef(null);
   const refsQuantidade = useRef(new Map());
   const focarQuantidade = useRef(null);
 
-  // Uma chave por venda (§7.2): a mesma em toda nova tentativa, trocada só depois de uma venda concluída.
+  // Recupera a venda aberta nesta aba (rede travou e o atendente recarregou).
   useEffect(() => {
-    chave.current = novaChave();
+    const rascunho = lerRascunho(armazenamento());
+    if (rascunho) {
+      chave.current = rascunho.chave ?? null;
+      setItens(rascunho.itens ?? []);
+      setForma(rascunho.forma ?? "A_VISTA");
+      setCliente(rascunho.cliente ?? null);
+      setIncerta(Boolean(rascunho.incerta));
+      setRecuperada((rascunho.itens ?? []).length > 0);
+    }
+    setPronta(true);
   }, []);
+
+  useEffect(() => {
+    if (!pronta || concluida) return;
+    if (itens.length === 0 && !cliente && !incerta && !chave.current) apagarRascunho(armazenamento());
+    else salvarRascunho(armazenamento(), { chave: chave.current, itens, forma, cliente, incerta });
+  }, [pronta, concluida, itens, forma, cliente, incerta]);
 
   // Depois de adicionar, o foco vai para a quantidade da linha: digita e Enter volta à busca.
   useEffect(() => {
@@ -41,8 +68,12 @@ export default function NovaVenda() {
     campo?.select();
   }, [itens]);
 
+  const bloqueado = salvando || incerta;
+
   function adicionar(produto) {
+    if (bloqueado) return;
     setErro(null);
+    setRecuperada(false);
     setItens((atuais) => {
       const somados = adicionarItem(
         atuais.map(({ produto: p, quantidade }) => ({ produto: p, quantidade })),
@@ -89,8 +120,11 @@ export default function NovaVenda() {
     if (motivoBloqueio || salvando) return;
     setErro(null);
     setSalvando(true);
+    chave.current ??= novaChave();
+    // Grava a chave antes de enviar: se a página for recarregada no meio, a mesma chave volta.
+    salvarRascunho(armazenamento(), { chave: chave.current, itens, forma, cliente, incerta: true });
     try {
-      const venda = await api.post(
+      const { status, dados } = await api.postComStatus(
         "/vendas",
         {
           vendedor_id: vendedor.id,
@@ -100,9 +134,11 @@ export default function NovaVenda() {
         },
         { "Idempotency-Key": chave.current },
       );
-      setConcluida(venda);
+      apagarRascunho(armazenamento());
+      setConcluida({ venda: dados, repetida: status === 200 });
     } catch (e) {
       // O carrinho fica como está e a chave não muda: reenviar não duplica a venda.
+      setIncerta(tentativaIncerta(e));
       setErro(mensagemDeErro(e));
     } finally {
       setSalvando(false);
@@ -110,11 +146,14 @@ export default function NovaVenda() {
   }
 
   function novaVenda() {
-    chave.current = novaChave();
+    apagarRascunho(armazenamento());
+    chave.current = null;
     setItens([]);
     setForma("A_VISTA");
     setCliente(null);
     setErro(null);
+    setIncerta(false);
+    setRecuperada(false);
     setConcluida(null);
   }
 
@@ -122,7 +161,7 @@ export default function NovaVenda() {
     return (
       <>
         <Cabecalho titulo="Venda concluída" />
-        <Confirmacao venda={concluida} onNovaVenda={novaVenda} />
+        <Confirmacao venda={concluida.venda} repetida={concluida.repetida} onNovaVenda={novaVenda} />
       </>
     );
   }
@@ -130,11 +169,33 @@ export default function NovaVenda() {
   return (
     <>
       <Cabecalho titulo="Nova venda" subtitulo="Busque o produto, ajuste a quantidade e finalize." />
+      <div className="mb-4 flex flex-col gap-2">
+        {recuperada && !incerta && (
+          <Alerta tipo="info">Venda em andamento recuperada depois de recarregar a página.</Alerta>
+        )}
+        {incerta && (
+          <Alerta tipo="aviso" titulo="Não deu para confirmar se esta venda foi gravada">
+            <p>
+              Clique em <b>Finalizar Venda</b> de novo quando a conexão voltar: se ela já estiver gravada, o sistema mostra a
+              mesma venda, sem cobrar duas vezes. Por isso o carrinho fica travado até lá.
+            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-3">
+              <Botao tamanho="pequeno" onClick={novaVenda}>
+                Descartar e começar outra venda
+              </Botao>
+              <Link href="/vendas" target="_blank" className="text-[0.9rem] underline">
+                Conferir no histórico de vendas
+              </Link>
+            </div>
+          </Alerta>
+        )}
+      </div>
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_24rem]">
         <div className="flex min-w-0 flex-col gap-6">
-          <BuscaProduto onAdicionar={adicionar} refBusca={refBusca} />
+          <BuscaProduto onAdicionar={adicionar} refBusca={refBusca} bloqueado={bloqueado} />
           <Carrinho
             itens={itens}
+            bloqueado={bloqueado}
             onQuantidade={mudarQuantidade}
             onRemover={remover}
             refQuantidade={(id, el) => (el ? refsQuantidade.current.set(id, el) : refsQuantidade.current.delete(id))}
@@ -146,6 +207,7 @@ export default function NovaVenda() {
           onForma={setForma}
           cliente={cliente}
           onCliente={setCliente}
+          bloqueado={bloqueado}
           total={totalCarrinho(itens.filter((item) => !item.erro))}
           motivoBloqueio={motivoBloqueio}
           salvando={salvando}

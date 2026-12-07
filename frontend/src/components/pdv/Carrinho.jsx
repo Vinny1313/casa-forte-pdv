@@ -7,7 +7,7 @@ import { ROTULO_UNIDADE, qtd, reais } from "@/lib/formato";
 
 // Itens da venda. A quantidade é editável na linha, com a unidade ao lado (§10).
 // Passar do disponível só avisa (amarelo): quem decide é a API (RN01).
-export default function Carrinho({ itens, onQuantidade, onRemover, refQuantidade, onConfirmarQuantidade }) {
+export default function Carrinho({ itens, bloqueado = false, onQuantidade, onRemover, refQuantidade, onConfirmarQuantidade }) {
   return (
     <section aria-label="Itens da venda">
       <Tabela
@@ -44,6 +44,7 @@ export default function Carrinho({ itens, onQuantidade, onRemover, refQuantidade
                     inputMode="decimal"
                     value={item.texto}
                     onChange={(e) => onQuantidade(produto.id, e.target.value)}
+                    disabled={bloqueado}
                     onKeyDown={(e) => {
                       if (e.key === "Enter") {
                         e.preventDefault();
@@ -52,7 +53,7 @@ export default function Carrinho({ itens, onQuantidade, onRemover, refQuantidade
                     }}
                     aria-label={`Quantidade de ${produto.nome}`}
                     aria-invalid={item.erro ? true : undefined}
-                    className={`w-full border-2 bg-superficie px-2 py-1 font-mono text-texto ${item.erro ? "border-erro" : "border-borda-forte"}`}
+                    className={`w-full border-2 bg-superficie px-2 py-1 font-mono text-texto disabled:opacity-60 ${item.erro ? "border-erro" : "border-borda-forte"}`}
                   />
                   <span className="flex items-center border-2 border-l-0 border-borda-forte bg-superficie-2 px-2 text-[0.85rem] font-bold">
                     {ROTULO_UNIDADE[produto.unidade]}
@@ -70,8 +71,9 @@ export default function Carrinho({ itens, onQuantidade, onRemover, refQuantidade
                 <button
                   type="button"
                   onClick={() => onRemover(produto.id)}
+                  disabled={bloqueado}
                   aria-label={`Remover ${produto.nome}`}
-                  className="border-2 border-transparent px-2 text-[1.4rem] leading-none font-bold text-erro hover:border-erro"
+                  className="border-2 border-transparent px-2 text-[1.4rem] leading-none font-bold text-erro hover:border-erro disabled:opacity-40"
                 >
                   ×
                 </button>

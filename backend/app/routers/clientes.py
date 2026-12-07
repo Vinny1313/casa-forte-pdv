@@ -32,7 +32,7 @@ def detalhe(cliente_id: int, db: Session = Depends(get_db)):
     return clientes.obter(db, cliente_id)
 
 
-@router.put("/{cliente_id}",response_model=ClienteSaida)
+@router.put("/{cliente_id}", response_model=ClienteSaida)
 def atualizar(cliente_id: int, dados: ClienteAtualizar, db: Session = Depends(get_db)):
     return clientes.atualizar(db, cliente_id, dados)
 

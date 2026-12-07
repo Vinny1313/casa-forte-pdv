@@ -8,7 +8,7 @@ import Tabela, { Celula } from "@/components/ui/Tabela";
 import { dataHora, qtd, reais } from "@/lib/formato";
 
 // Fim da venda (§4.1, passo 5): resumo, alerta de estoque baixo e "Imprimir comprovante".
-export default function Confirmacao({ venda, onNovaVenda }) {
+export default function Confirmacao({ venda, repetida = false, onNovaVenda }) {
   const refNova = useRef(null);
   useEffect(() => {
     refNova.current?.focus(); // Enter já começa a próxima venda
@@ -18,6 +18,13 @@ export default function Confirmacao({ venda, onNovaVenda }) {
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-5">
+      {repetida && (
+        <Alerta tipo="aviso" titulo="Esta venda já estava gravada">
+          A tentativa anterior chegou ao sistema, só a resposta se perdeu. Nada foi gravado duas vezes, e o que vale são os
+          itens abaixo: se o carrinho foi mudado depois da falha, essa mudança não entrou. Confira com o cliente.
+        </Alerta>
+      )}
+
       <div className="border-2 border-l-8 border-sucesso bg-superficie p-5" role="status">
         <p className="titulo-marca text-[1.6rem] font-black uppercase">Venda #{venda.id} registrada</p>
         <p className="text-texto-secundario">
