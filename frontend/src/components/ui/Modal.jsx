@@ -10,7 +10,12 @@ export default function Modal({ aberto, titulo, onFechar, rodape, largura = "max
   useEffect(() => {
     const dialogo = ref.current;
     if (!dialogo) return;
-    if (aberto && !dialogo.open) dialogo.showModal();
+    if (aberto && !dialogo.open) {
+      dialogo.showModal();
+      // showModal põe o foco no primeiro botão (o "×"), e um Enter ali fecharia o painel.
+      // No balcão quem abre um painel quer digitar: o foco vai para o primeiro campo.
+      dialogo.querySelector("input:not([type=hidden]), select, textarea")?.focus();
+    }
     if (!aberto && dialogo.open) dialogo.close();
   }, [aberto]);
 

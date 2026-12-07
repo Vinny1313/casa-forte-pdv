@@ -28,6 +28,7 @@ export function ProvedorVendedor({ children }) {
   const [vendedores, setVendedores] = useState([]);
   const [vendedor, setVendedorEstado] = useState(null);
   const [erro, setErro] = useState(null);
+  const [carregado, setCarregado] = useState(false);
 
   const recarregar = useCallback(async () => {
     try {
@@ -40,6 +41,8 @@ export function ProvedorVendedor({ children }) {
       setVendedorEstado(salvo);
     } catch {
       setErro("Não foi possível carregar os vendedores.");
+    } finally {
+      setCarregado(true);
     }
   }, []);
 
@@ -53,7 +56,7 @@ export function ProvedorVendedor({ children }) {
   }, []);
 
   return (
-    <ContextoVendedor.Provider value={{ vendedor, setVendedor, vendedores, recarregar, erro }}>
+    <ContextoVendedor.Provider value={{ vendedor, setVendedor, vendedores, recarregar, erro, carregado }}>
       {children}
     </ContextoVendedor.Provider>
   );
@@ -66,11 +69,13 @@ export function useVendedor() {
 }
 
 export default function SeletorVendedor() {
-  const { vendedor, setVendedor, vendedores, erro } = useVendedor();
+  const { vendedor, setVendedor, vendedores, erro, carregado } = useVendedor();
+  // Só pede atenção depois de carregar: antes disso ainda não se sabe se há vendedor salvo.
+  const pedeEscolha = carregado && !vendedor;
 
   return (
     <label
-      className={`flex items-center gap-2 border px-3 py-1 text-[0.85rem] text-texto-barra ${vendedor ? "border-borda bg-barra-controle" : "border-destaque bg-barra-controle ring-2 ring-destaque"}`}
+      className={`flex items-center gap-2 border px-3 py-1 text-[0.85rem] text-texto-barra ${pedeEscolha ? "border-destaque bg-barra-controle ring-2 ring-destaque" : "border-borda bg-barra-controle"}`}
       title={erro ?? undefined}
     >
       <span>Vendedor:</span>
@@ -80,7 +85,7 @@ export default function SeletorVendedor() {
         className="bg-barra-controle font-bold text-texto-barra"
         aria-label="Vendedor deste terminal"
       >
-        <option value="">{erro ? "indisponível" : "escolha…"}</option>
+        <option value="">{erro ? "indisponível" : carregado ? "escolha…" : "…"}</option>
         {vendedores.map((v) => (
           <option key={v.id} value={v.id}>
             {v.nome}

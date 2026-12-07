@@ -41,7 +41,7 @@ export default function Vendedores() {
     try {
       const novo = await api.post("/vendedores", { nome });
       setNome("");
-      setAviso(`${novo.nome} foi adicionado.`);
+      setAviso(`${novo.nome} entrou na lista de vendedores.`);
       await Promise.all([carregar(), recarregarSeletor()]);
     } catch (e) {
       setErro(mensagemDeErro(e));
@@ -56,7 +56,7 @@ export default function Vendedores() {
     setAlterando(v.id);
     try {
       await api.put(`/vendedores/${v.id}`, { ativo: !v.ativo });
-      setAviso(v.ativo ? `${v.nome} foi inativado e saiu do seletor.` : `${v.nome} voltou ao seletor.`);
+      setAviso(v.ativo ? `${v.nome} saiu do seletor. O histórico continua salvo.` : `${v.nome} voltou ao seletor.`);
       await Promise.all([carregar(), recarregarSeletor()]);
     } catch (e) {
       setErro(mensagemDeErro(e));
