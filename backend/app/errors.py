@@ -5,7 +5,8 @@ import logging
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from sqlalchemy.exc import DataError, IntegrityError
+import psycopg.errors
+from sqlalchemy.exc import DataError, IntegrityError, OperationalError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 
@@ -20,6 +21,11 @@ class ErroNegocio(Exception):
         self.codigo = codigo
         self.mensagem = mensagem
         self.status = status
+
+
+def regra_violada(erro: Exception) -> str | None:
+    """Nome da constraint que o PostgreSQL recusou (None se não for violação de constraint)."""
+    return getattr(getattr(getattr(erro, "orig", None), "diag", None), "constraint_name", None)
 
 
 def nao_encontrado(entidade: str) -> ErroNegocio:
@@ -103,6 +109,8 @@ MENSAGENS_DO_BANCO = {
     "fk_vendas_cliente_id_clientes": _CLIENTE,
     "fk_vendas_vendedor_id_vendedores": _VENDEDOR,
     "uq_vendas_idempotency_key": "esta venda já foi registrada",
+    "uq_pagamentos_fiado_idempotency_key": "este pagamento já foi registrado",
+    "uq_movimentacoes_estoque_idempotency_key": "esta entrada já foi registrada",
     "ck_itens_venda_preco_positivo": "o preço do item deve ser maior que zero",
     "ck_itens_venda_quantidade_positiva": "a quantidade do item deve ser maior que zero",
     "fk_itens_venda_produto_id_produtos": _PRODUTO,
@@ -160,13 +168,25 @@ def registrar_handlers(app: FastAPI) -> None:
         diag = getattr(exc.orig, "diag", None)
         regra = getattr(diag, "constraint_name", None)
         detalhe = MENSAGENS_DO_BANCO.get(regra or "", "os dados violam uma regra do banco")
+        # Regra do banco recusada costuma ser bug (o service deveria ter barrado antes): fica no log.
+        _log.warning("CONFLITO_DADOS: constraint %s recusou a operação", regra, exc_info=exc)
         return JSONResponse(status_code=409, content=_corpo("CONFLITO_DADOS", f"Operação recusada: {detalhe}."))
 
     @app.exception_handler(DataError)
     def _dado_fora_do_limite(_: Request, exc: DataError) -> JSONResponse:
         # Número maior que a coluna aceita (NUMERIC 10,2) ou texto longo demais.
         mensagem = "Operação recusada: um valor passa do limite permitido."
+        _log.warning("ENTRADA_INVALIDA: valor fora do limite da coluna", exc_info=exc)
         return JSONResponse(status_code=422, content=_corpo("ENTRADA_INVALIDA", mensagem))
+
+    @app.exception_handler(OperationalError)
+    def _banco_ocupado(request: Request, exc: OperationalError) -> JSONResponse:
+        # lock_timeout / statement_timeout (database.py): outro caixa segura o mesmo produto ou cliente.
+        if isinstance(exc.orig, (psycopg.errors.LockNotAvailable, psycopg.errors.QueryCanceled)):
+            _log.warning("SISTEMA_OCUPADO em %s %s: %s", request.method, request.url.path, exc.orig)
+            mensagem = "O sistema está ocupado com outra operação neste item. Aguarde alguns segundos e tente de novo."
+            return JSONResponse(status_code=503, content=_corpo("SISTEMA_OCUPADO", mensagem))
+        return _inesperado(request, exc)
 
     @app.exception_handler(StarletteHTTPException)
     def _http(_: Request, exc: StarletteHTTPException) -> JSONResponse:
@@ -174,5 +194,6 @@ def registrar_handlers(app: FastAPI) -> None:
         return JSONResponse(status_code=exc.status_code, content=_corpo(codigo, mensagem), headers=exc.headers)
 
     @app.exception_handler(Exception)
-    def _inesperado(_: Request, exc: Exception) -> JSONResponse:
+    def _inesperado(request: Request, exc: Exception) -> JSONResponse:
+        _log.error("ERRO_INTERNO em %s %s", request.method, request.url.path, exc_info=exc)
         return JSONResponse(status_code=500, content=_corpo("ERRO_INTERNO", "Erro inesperado. Tente de novo."))

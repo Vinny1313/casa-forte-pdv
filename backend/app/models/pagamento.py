@@ -1,7 +1,7 @@
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import CheckConstraint, ForeignKey, Numeric
+from sqlalchemy import CheckConstraint, ForeignKey, Numeric, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, criado_em
@@ -18,6 +18,7 @@ class PagamentoFiado(Base):
     vendedor_id: Mapped[int] = mapped_column(ForeignKey("vendedores.id"))  # quem recebeu
     valor: Mapped[Decimal] = mapped_column(Numeric(10, 2))
     criado_em: Mapped[datetime] = criado_em()
+    idempotency_key: Mapped[str | None] = mapped_column(String(64), unique=True)  # segundo clique não paga duas vezes
 
     cliente: Mapped[Cliente] = relationship()
     vendedor: Mapped[Vendedor] = relationship()

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useVendedor } from "@/components/SeletorVendedor";
 import Alerta from "@/components/ui/Alerta";
 import Botao from "@/components/ui/Botao";
@@ -8,6 +8,7 @@ import Campo from "@/components/ui/Campo";
 import Modal from "@/components/ui/Modal";
 import { api, mensagemDeErro } from "@/services/api";
 import { lerDinheiro } from "@/lib/carrinho";
+import { novaChave } from "@/lib/chave";
 import { reais, telefone } from "@/lib/formato";
 
 // Pagamento de fiado (RN06). O saldo fica à vista; se o valor passar dele, a API recusa (CA09)
@@ -19,8 +20,12 @@ export default function ModalPagamento({ cliente, onFechar, onRegistrado }) {
   const [erroCampo, setErroCampo] = useState(null);
   const [erro, setErro] = useState(null);
   const [salvando, setSalvando] = useState(false);
+  // Mesma chave até dar certo: se a resposta se perder e o atendente clicar de novo, a API devolve
+  // o pagamento já gravado em vez de abater a dívida duas vezes.
+  const chave = useRef(null);
 
   useEffect(() => {
+    chave.current = novaChave();
     setValor("");
     setErroCampo(null);
     setErro(null);
@@ -37,7 +42,9 @@ export default function ModalPagamento({ cliente, onFechar, onRegistrado }) {
     setErro(null);
     setSalvando(true);
     try {
-      const pagamento = await api.post("/fiado/pagamentos", { cliente_id: cliente.id, valor: lido.valor, vendedor_id: vendedor.id });
+      const corpo = { cliente_id: cliente.id, valor: lido.valor, vendedor_id: vendedor.id };
+      const pagamento = await api.post("/fiado/pagamentos", corpo, { "Idempotency-Key": chave.current });
+      chave.current = novaChave();
       onRegistrado(pagamento);
     } catch (e) {
       setErro(mensagemDeErro(e));

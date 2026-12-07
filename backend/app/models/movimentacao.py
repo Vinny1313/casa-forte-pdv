@@ -35,6 +35,7 @@ class MovimentacaoEstoque(Base):
     vendedor_id: Mapped[int] = mapped_column(ForeignKey("vendedores.id"))
     venda_id: Mapped[int | None] = mapped_column(ForeignKey("vendas.id"))
     criado_em: Mapped[datetime] = criado_em()
+    idempotency_key: Mapped[str | None] = mapped_column(String(64), unique=True)  # só nas entradas manuais
 
     produto: Mapped[Produto] = relationship()
     vendedor: Mapped[Vendedor] = relationship()

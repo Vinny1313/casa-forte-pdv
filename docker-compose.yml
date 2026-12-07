@@ -21,7 +21,7 @@ services:
       DATABASE_URL_TEST: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/casaforte_test
       TZ_LOJA: ${TZ_LOJA}
     ports:
-      - "8000:8000"
+      - "${PORTA_API:-8000}:8000"
     depends_on:
       db:
         condition: service_healthy
@@ -35,7 +35,7 @@ services:
     build: ./frontend
     restart: on-failure
     ports:
-      - "3000:3000"
+      - "${PORTA_WEB:-3000}:3000"
     depends_on:
       backend:
         condition: service_healthy

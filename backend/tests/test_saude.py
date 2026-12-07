@@ -1,6 +1,6 @@
 def test_saude(client):
     r = client.get("/saude")
-    assert r.status_code == 200 and r.json() == {"status": "ok"}
+    assert r.status_code == 200 and r.json() == {"status": "ok", "banco": "ok"}
 
 
 def test_erro_negocio_formato(client):
