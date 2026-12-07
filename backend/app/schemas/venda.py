@@ -66,6 +66,7 @@ class VendaSaida(Saida):
     cancelada_em: datetime | None
     cancelada_por: VendedorResumo | None = Field(validation_alias="cancelador")
     motivo_cancelamento: str | None
+    saldo_devedor_apos: Decimal | None  # saldo do cliente logo depois desta venda (comprovante)
 
 
 class ProdutoAbaixoDoMinimo(Saida):

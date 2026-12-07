@@ -36,6 +36,8 @@ class Venda(Base):
     cancelada_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     cancelada_por: Mapped[int | None] = mapped_column(ForeignKey("vendedores.id"))
     motivo_cancelamento: Mapped[str | None] = mapped_column(Text)
+    # Saldo do cliente logo depois desta venda: o comprovante reimpresso mostra o valor do dia, não o de hoje.
+    saldo_devedor_apos: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
 
     vendedor: Mapped[Vendedor] = relationship(foreign_keys=[vendedor_id])
     cancelador: Mapped[Vendedor | None] = relationship(foreign_keys=[cancelada_por])
@@ -59,6 +61,7 @@ class ItemVenda(Base):
         CheckConstraint("quantidade > 0", name="quantidade_positiva"),
         CheckConstraint("preco_unitario > 0", name="preco_positivo"),  # RN09
         CheckConstraint("subtotal > 0", name="subtotal_positivo"),  # sem linha de R$ 0,00 no comprovante
+        CheckConstraint("unidade IN ('UN','KG','M','SACO')", name="unidade_valida"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -67,6 +70,7 @@ class ItemVenda(Base):
     quantidade: Mapped[Decimal] = mapped_column(Numeric(10, 3))
     preco_unitario: Mapped[Decimal] = mapped_column(Numeric(10, 2))  # copiado do produto na venda (RN08)
     subtotal: Mapped[Decimal] = mapped_column(Numeric(10, 2))
+    unidade: Mapped[str] = mapped_column(String(4))  # congelada na venda, como o preço
 
     venda: Mapped[Venda] = relationship(back_populates="itens")
     produto: Mapped[Produto] = relationship()
@@ -74,10 +78,6 @@ class ItemVenda(Base):
     @property
     def produto_nome(self) -> str:
         return self.produto.nome
-
-    @property
-    def unidade(self) -> str:
-        return self.produto.unidade
 
 
 Index("ix_vendas_criado_em", Venda.criado_em.desc())

@@ -23,7 +23,8 @@ def registrar_pagamento(db: Session, cliente_id: int, valor: Decimal, vendedor_i
             "PAGAMENTO_MAIOR_QUE_SALDO",
             f"Pagamento de {formatar_reais(valor)} maior que o saldo devedor de {formatar_reais(cliente.saldo_devedor)}",
         )
-    pagamento = PagamentoFiado(cliente=cliente, vendedor=vendedor, valor=valor)
+    # clock_timestamp: horário depois do bloqueio do cliente, para o extrato seguir a ordem real.
+    pagamento = PagamentoFiado(cliente=cliente, vendedor=vendedor, valor=valor, criado_em=func.clock_timestamp())
     cliente.saldo_devedor -= valor
     db.add(pagamento)
     db.commit()

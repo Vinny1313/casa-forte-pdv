@@ -141,32 +141,41 @@ def criar_venda(db: Session, dados: VendaCriar, chave: UUID) -> ResultadoVenda:
         cliente=cliente,
         forma_pagamento=dados.forma_pagamento,
         total=total,
+        # clock_timestamp, não now(): o horário de quando o saldo mudou (depois dos bloqueios), para o extrato
+        # seguir a ordem real mesmo com transações abertas antes.
+        criado_em=func.clock_timestamp(),
     )
     for produto_id, quantidade in quantidades.items():
         produto = produtos[produto_id]
         venda.itens.append(
             ItemVenda(
                 produto=produto,
+                unidade=produto.unidade,
                 quantidade=quantidade,
                 preco_unitario=produto.preco_venda,  # RN08: preço congelado
                 subtotal=subtotais[produto_id],
             )
         )
-    db.add(venda)
-    db.flush()
-    for produto_id, quantidade in quantidades.items():
-        _mover_estoque(db, produtos[produto_id], "SAIDA_VENDA", quantidade, vendedor.id, venda.id)  # RN02
     if a_prazo:
         cliente.saldo_devedor += total  # RN05
+    if cliente is not None:
+        venda.saldo_devedor_apos = cliente.saldo_devedor
 
     try:
+        # O INSERT da venda acontece no flush: é ali que a chave repetida aparece (o banco espera a outra
+        # transação confirmar e então recusa). Por isso flush e commit ficam dentro do mesmo try.
+        db.add(venda)
+        db.flush()
+        for produto_id, quantidade in quantidades.items():
+            _mover_estoque(db, produtos[produto_id], "SAIDA_VENDA", quantidade, vendedor.id, venda.id)  # RN02
         db.commit()
     except IntegrityError as erro:
         regra = getattr(getattr(erro.orig, "diag", None), "constraint_name", None)
         db.rollback()
-        if regra != "uq_vendas_idempotency_key":
+        existente = _por_chave(db, chave) if regra == "uq_vendas_idempotency_key" else None
+        if existente is None:
             raise
-        return ResultadoVenda(_por_chave(db, chave), [], nova=False)
+        return ResultadoVenda(existente, [], nova=False)
 
     abaixo = [p for p in produtos.values() if p.estoque_atual <= p.estoque_minimo]
     return ResultadoVenda(venda, sorted(abaixo, key=lambda p: p.nome), nova=True)
@@ -213,12 +222,22 @@ def cancelar_venda(db: Session, venda_id: int, vendedor_id: int, motivo: str) ->
             )
 
     for item in itens:
+        produto = produtos[item.produto_id]
+        devolvido = produto.estoque_atual + item.quantidade
+        if produto.unidade in ("UN", "SACO") and devolvido != devolvido.to_integral_value():
+            raise ErroNegocio(
+                "CANCELAMENTO_BLOQUEADO",
+                f"{produto.nome} era vendido em {item.unidade} e agora é em {produto.unidade}: "
+                f"devolver {formatar_qtd(item.quantidade)} deixaria o estoque fracionado. "
+                f"Volte a unidade para {item.unidade} para cancelar.",
+            )
+    for item in itens:
         _mover_estoque(db, produtos[item.produto_id], "ESTORNO_CANCELAMENTO", item.quantidade, vendedor.id, venda.id)
     if cliente is not None:
         cliente.saldo_devedor -= venda.total
 
     venda.status = "CANCELADA"
-    venda.cancelada_em = func.now()
+    venda.cancelada_em = func.clock_timestamp()  # horário depois dos bloqueios (ver criar_venda)
     venda.cancelada_por = vendedor.id
     venda.motivo_cancelamento = motivo
     db.commit()
