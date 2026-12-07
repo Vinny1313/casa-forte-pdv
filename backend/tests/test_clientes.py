@@ -112,3 +112,17 @@ def test_editar_cliente_inexistente_da_404(client) -> None:
     r = client.put("/clientes/999", json={"nome": "X"})
     assert r.status_code == 404
     assert r.json() == {"erro": "NAO_ENCONTRADO", "mensagem": "Cliente não encontrado."}
+
+
+def test_detalhe_do_cliente(client) -> None:
+    c = _criar(client, nome="João Pedreiro").json()
+    r = client.get(f"/clientes/{c['id']}")
+    assert r.status_code == 200
+    assert r.json()["nome"] == "João Pedreiro"
+    assert r.json()["saldo_devedor"] == "0.00"
+
+
+def test_detalhe_de_cliente_inexistente_da_404(client) -> None:
+    r = client.get("/clientes/999")
+    assert r.status_code == 404
+    assert r.json() == {"erro": "NAO_ENCONTRADO", "mensagem": "Cliente não encontrado."}
