@@ -21,7 +21,7 @@
 Sistema de balcão para uma loja de materiais de construção: venda com baixa de estoque, entrada de mercadoria e fiado com extrato por cliente.
 Feito para o desafio técnico da SyncForge, com FastAPI, PostgreSQL e Next.js, tudo subindo com um comando.
 
-**Sumário:** [Como o sistema funciona](#como-o-sistema-funciona) · [Diferenciais](#diferenciais) · [Como rodar](#como-rodar) · [Como testar](#como-testar) · [Stack](#stack) · [Critérios de aceite](#critérios-de-aceite-na-tela) · [Produção](#o-que-ficou-de-fora-e-como-iria-para-produção)
+**Sumário:** [Como o sistema funciona](#como-o-sistema-funciona) · [Diferenciais](#diferenciais) ([loja](#para-a-loja), [prejuízo](#contra-prejuízo), [processo](#engenharia-e-processo)) · [Como rodar](#como-rodar) · [Como testar](#como-testar) · [Stack](#stack) · [Critérios de aceite](#critérios-de-aceite-na-tela) · [Produção](#o-que-ficou-de-fora-e-como-iria-para-produção)
 
 ## Como o sistema funciona
 
@@ -113,29 +113,47 @@ Todas as vendas com filtro por período, forma de pagamento e situação. Cancel
 
 ## Diferenciais
 
-Os seis diferenciais pedidos no enunciado estão todos feitos:
+Além dos seis diferenciais pedidos, o projeto traz o que veio de olhar para a loja, e não só para o enunciado. Estão agrupados em três partes: [para a loja](#para-a-loja), [contra prejuízo](#contra-prejuízo) e [engenharia e processo](#engenharia-e-processo).
+
+### Os seis pedidos no enunciado
+
+Todos feitos:
 
 | Diferencial | Como ficou |
 |---|---|
-| **Testes automatizados** | 223 testes no back-end contra PostgreSQL real, um `test_caNN` para cada critério de aceite, mais concorrência, idempotência e a conta do saldo. O front testa as contas do carrinho. Um script confere a operação inteira pela API, de ponta a ponta ([Como testar](#como-testar)) |
+| **Testes automatizados** | 223 testes no back-end contra PostgreSQL real, um `test_caNN` para cada critério de aceite, mais concorrência, idempotência e a conta do saldo. O front testa as contas do carrinho |
 | **Docker Compose** | `docker compose up -d --build` sobe banco, API e front, aplica a migração e carrega a base de demonstração |
 | **Histórico de estoque** | Cada entrada, venda e cancelamento vira uma movimentação, com saldo antes e depois e o vendedor |
 | **Resumo do dia** | Vendido hoje, total a receber, estoque baixo com atalho de entrada, maiores devedores e vendas do dia |
 | **Busca e filtros** | Busca em produtos, clientes e no balcão; filtros de estoque baixo, ativos e inativos, clientes com débito, período, pagamento e situação |
 | **Cancelamento com devolução** | Motivo e vendedor obrigatórios, produtos de volta ao estoque e o valor tirado do saldo do fiado |
 
-E o que veio de olhar para a loja, não só para o enunciado:
+### Para a loja
 
-- **Extrato do cliente e comprovante de retirada.** Acabam com a discussão sobre o que foi levado no fiado.
+- **Identidade visual própria.** Logotipo, paleta com contraste medido, tipografia, tema claro e escuro e wireframes feitos antes das telas. Veja a [prancha e o guia](docs/identidade-visual/README.md).
+- **Comprovante de retirada.** O preço fica congelado no momento da venda, e o comprovante mostra o saldo do fiado depois da compra. Pronto para imprimir ([tela](docs/readme/04-comprovante.png)).
+- **Extrato do cliente.** Cada venda, pagamento e cancelamento aparece com o saldo depois do lançamento. Acaba com a discussão sobre o que foi levado no fiado ([tela](docs/readme/07-extrato-cliente.png)).
 - **Seletor de vendedor no lugar do login.** O terminal do balcão é compartilhado, e cada venda, entrada, pagamento e cancelamento registra quem fez.
-- **Nada é gravado duas vezes.** Chave de idempotência na venda, no pagamento do fiado e na entrada de estoque, e a venda aberta salva na aba: queda de rede, clique repetido ou página recarregada não gravam a mesma operação duas vezes.
-- **Último saco vendido uma vez só.** A venda trava as linhas dos produtos (`SELECT … FOR UPDATE`) em ordem, e o banco tem `CHECK` para estoque e saldo nunca ficarem negativos.
-- **Conta certa no dinheiro e na metragem.** `NUMERIC` no banco e contas em inteiros no front (milésimos e centavos): 7,5 m de fio a R$ 1,99 dá R$ 14,93, sem erro de ponto flutuante.
-- **Pensado para o balcão.** Fonte legível de 18 px, contraste alto, tudo por teclado na venda, tema claro e escuro, e as fontes servidas pelo próprio sistema (não depende de internet).
-- **Um caixa travado não trava a loja.** O banco desiste de esperar um bloqueio em 5 s e a tela mostra "sistema ocupado"; o healthcheck só fica verde com o banco respondendo, e os erros ficam no log.
-- **Revisão de qualidade independente** ao fim do projeto: nenhum bug crítico, os achados importantes corrigidos com teste antes do código ([diário, itens 52–56](docs/arquitetura/diario-bordo/07-12-2026.md#manhã--revisão-de-qualidade-testes-da-operação-e-demonstração)).
-- **Teste da operação completa e simulação de demonstração** em script: um comando confere tudo numa pilha separada, e outro narra um dia na loja para apresentar o sistema.
-- **CI no GitHub Actions** rodando as duas suítes e o build a cada push, com o badge no topo.
+- **Pensado para o balcão.** Fonte legível de 18 px, contraste alto, a venda inteira pelo teclado, fotos dos produtos e as fontes servidas pelo próprio sistema (não depende de internet).
+
+<p align="center"><img src="docs/identidade-visual/imagens/prancha.png" alt="Prancha da identidade visual do Casa Forte" width="80%"></p>
+
+### Contra prejuízo
+
+- **Nada é gravado duas vezes.** Venda, pagamento do fiado e entrada de estoque têm chave de idempotência, e a venda aberta fica salva na aba. Queda de rede, clique repetido ou página recarregada não gravam a mesma operação duas vezes.
+- **O último saco é vendido uma vez só.** A venda trava as linhas dos produtos (`SELECT … FOR UPDATE`) sempre na mesma ordem. No teste da operação completa, **8 caixas disputam os 5 últimos sacos ao mesmo tempo e passam exatamente 5 vendas**; o estoque termina em zero, nunca negativo.
+- **O próprio banco protege.** Regras `CHECK` impedem estoque ou saldo negativos e conferem cada movimentação (saldo anterior ± quantidade = saldo posterior), mesmo se algum código falhar.
+- **Conta exata no dinheiro e na metragem.** `NUMERIC` no banco e contas em inteiros no front (milésimos e centavos): 7,5 m de fio a R$ 1,99 dá R$ 14,93, sem erro de ponto flutuante.
+- **Um caixa travado não trava a loja.** O banco desiste de esperar um bloqueio em 5 s e a tela mostra "sistema ocupado". O healthcheck só fica verde com o banco respondendo, e os erros ficam no log.
+
+### Engenharia e processo
+
+- **Testes e CI.** São 223 testes no back-end e testes no front. O GitHub Actions roda as duas suítes e o build a cada push (badge no topo).
+- **Teste e demonstração em script.** `scripts/testar.sh` confere tudo com um comando numa pilha separada, e `scripts/demonstracao.py` narra um dia na loja para apresentar o sistema ([Como testar](#como-testar)).
+- **Arquitetura documentada.** O [documento mestre](docs/arquitetura/documento-mestre-v3.md) traz fluxos, regras e modelo de dados, acompanhado das [decisões](docs/arquitetura/decisoes.md), do [ADR do enxugamento](docs/arquitetura/adr/ADR-012-enxugamento.md) (o que foi cortado e por quê) e dos diagramas.
+- **Diário de bordo.** Registra o trabalho dia a dia: atividades, decisões, pontos de atenção e pendências ([diário](docs/arquitetura/diario-bordo/README.md)).
+- **Revisão independente a cada etapa.** Cada dia do cronograma passou por uma revisão em contexto separado antes de entrar na `main`. No fim houve uma revisão de qualidade do código inteiro: nenhum bug crítico, e os achados importantes foram corrigidos com teste escrito antes do código ([diário, itens 52–56](docs/arquitetura/diario-bordo/07-12-2026.md#manhã--revisão-de-qualidade-testes-da-operação-e-demonstração)).
+- **Planejamento e TDD.** Um cronograma de uma semana, com as [tarefas de cada dia](docs/planejamento/) em passos e o teste escrito antes do código.
 
 <p align="center"><img src="docs/readme/13-tema-escuro.png" alt="Resumo do dia no tema escuro" width="80%"></p>
 
