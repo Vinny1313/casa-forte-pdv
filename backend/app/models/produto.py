@@ -18,7 +18,8 @@ class Produto(Base):
         CheckConstraint("estoque_atual >= 0", name="estoque_nao_negativo"),  # RN01
         CheckConstraint("estoque_minimo >= 0", name="minimo_nao_negativo"),
         CheckConstraint(  # RN03
-            "unidade NOT IN ('UN','SACO') OR estoque_atual = trunc(estoque_atual)", name="inteiro_por_unidade"
+            "unidade NOT IN ('UN','SACO') "
+            "OR (estoque_atual = trunc(estoque_atual) AND estoque_minimo = trunc(estoque_minimo))", name="inteiro_por_unidade"
         ),
     )
 

@@ -3,7 +3,7 @@
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import DataError, IntegrityError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 
@@ -67,7 +67,13 @@ MENSAGENS_DO_BANCO = {
     "ck_clientes_telefone_so_digitos": "o telefone deve ter só números",
     "uq_clientes_cpf_cnpj": "já existe um cliente com este CPF/CNPJ",
     "ck_produtos_estoque_nao_negativo": "o estoque não pode ficar negativo",
-    "ck_produtos_inteiro_por_unidade": "produto vendido por unidade ou saco não aceita quantidade fracionada",
+    "ck_produtos_inteiro_por_unidade": "produtos em UN ou SACO precisam de estoque e estoque mínimo inteiros",
+    "ck_clientes_cpf_cnpj_formato": "o CPF deve ter 11 números e o CNPJ, 14",
+    "ck_vendas_cancelamento_auditado": "venda cancelada precisa de data, responsável e motivo",
+    "ck_itens_venda_subtotal_positivo": "o subtotal do item ficou em R$ 0,00; aumente a quantidade",
+    "ck_movimentacoes_estoque_saldos_nao_negativos": "o estoque não pode ficar negativo",
+    "ck_movimentacoes_estoque_saldo_confere": "a movimentação não fecha com o saldo do estoque",
+    "ck_movimentacoes_estoque_venda_conforme_tipo": "a movimentação não corresponde ao tipo informado",
     "ck_produtos_minimo_nao_negativo": "o estoque mínimo não pode ser negativo",
     "ck_produtos_preco_positivo": "o preço de venda deve ser maior que zero",
     "ck_produtos_unidade_valida": "a unidade deve ser UN, KG, M ou SACO",
@@ -139,6 +145,12 @@ def registrar_handlers(app: FastAPI) -> None:
         regra = getattr(diag, "constraint_name", None)
         detalhe = MENSAGENS_DO_BANCO.get(regra or "", "os dados violam uma regra do banco")
         return JSONResponse(status_code=409, content=_corpo("CONFLITO_DADOS", f"Operação recusada: {detalhe}."))
+
+    @app.exception_handler(DataError)
+    def _dado_fora_do_limite(_: Request, exc: DataError) -> JSONResponse:
+        # Número maior que a coluna aceita (NUMERIC 10,2) ou texto longo demais.
+        mensagem = "Operação recusada: um valor passa do limite permitido."
+        return JSONResponse(status_code=422, content=_corpo("ENTRADA_INVALIDA", mensagem))
 
     @app.exception_handler(StarletteHTTPException)
     def _http(_: Request, exc: StarletteHTTPException) -> JSONResponse:

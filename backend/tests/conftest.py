@@ -71,6 +71,12 @@ def _estoque_negativo(db: Session = Depends(get_db)):
     db.flush()
 
 
+@_rotas_teste.get("/valor-grande")
+def _valor_grande(db: Session = Depends(get_db)):
+    db.add(Produto(nome="X", unidade="KG", preco_venda=Decimal("100000000")))  # NUMERIC(10,2) vai até 99.999.999,99
+    db.flush()
+
+
 @_rotas_teste.get("/consulta")
 def _consulta(db: Session = Depends(get_db)):
     return {"ok": db.execute(text("SELECT 1")).scalar()}

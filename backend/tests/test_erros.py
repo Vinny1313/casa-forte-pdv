@@ -83,3 +83,12 @@ def test_toda_regra_do_banco_tem_mensagem() -> None:
         nomes |= {i.name for i in tabela.indexes if i.unique}
     faltando = sorted(nomes - MENSAGENS_DO_BANCO.keys())
     assert faltando == []
+
+
+def test_valor_acima_do_limite_da_coluna_vira_422(client) -> None:
+    r = client.get("/_teste/valor-grande")
+    assert r.status_code == 422
+    assert r.json() == {
+        "erro": "ENTRADA_INVALIDA",
+        "mensagem": "Operação recusada: um valor passa do limite permitido.",
+    }

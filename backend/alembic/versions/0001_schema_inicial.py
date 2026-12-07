@@ -25,6 +25,7 @@ def upgrade() -> None:
     sa.Column('saldo_devedor', sa.Numeric(precision=10, scale=2), server_default='0', nullable=False),
     sa.Column('criado_em', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.CheckConstraint("telefone ~ '^[0-9]+$'", name=op.f('ck_clientes_telefone_so_digitos')),
+    sa.CheckConstraint("cpf_cnpj ~ '^([0-9]{11}|[0-9]{14})$'", name=op.f('ck_clientes_cpf_cnpj_formato')),
     sa.CheckConstraint('saldo_devedor >= 0', name=op.f('ck_clientes_saldo_nao_negativo')),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_clientes'))
     )
@@ -39,7 +40,7 @@ def upgrade() -> None:
     sa.Column('ativo', sa.Boolean(), server_default=sa.text('true'), nullable=False),
     sa.Column('criado_em', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.CheckConstraint("unidade IN ('UN','KG','M','SACO')", name=op.f('ck_produtos_unidade_valida')),
-    sa.CheckConstraint("unidade NOT IN ('UN','SACO') OR estoque_atual = trunc(estoque_atual)", name=op.f('ck_produtos_inteiro_por_unidade')),
+    sa.CheckConstraint("unidade NOT IN ('UN','SACO') OR (estoque_atual = trunc(estoque_atual) AND estoque_minimo = trunc(estoque_minimo))", name=op.f('ck_produtos_inteiro_por_unidade')),
     sa.CheckConstraint('estoque_atual >= 0', name=op.f('ck_produtos_estoque_nao_negativo')),
     sa.CheckConstraint('estoque_minimo >= 0', name=op.f('ck_produtos_minimo_nao_negativo')),
     sa.CheckConstraint('preco_venda > 0', name=op.f('ck_produtos_preco_positivo')),
@@ -76,6 +77,7 @@ def upgrade() -> None:
     sa.Column('cancelada_por', sa.Integer(), nullable=True),
     sa.Column('motivo_cancelamento', sa.Text(), nullable=True),
     sa.CheckConstraint("forma_pagamento <> 'A_PRAZO' OR cliente_id IS NOT NULL", name=op.f('ck_vendas_a_prazo_exige_cliente')),
+    sa.CheckConstraint("(status = 'CONCLUIDA' AND cancelada_em IS NULL AND cancelada_por IS NULL AND motivo_cancelamento IS NULL) OR (status = 'CANCELADA' AND cancelada_em IS NOT NULL AND cancelada_por IS NOT NULL AND char_length(trim(motivo_cancelamento)) > 0)", name=op.f('ck_vendas_cancelamento_auditado')),
     sa.CheckConstraint("forma_pagamento IN ('A_VISTA','A_PRAZO')", name=op.f('ck_vendas_forma_pagamento_valida')),
     sa.CheckConstraint("status IN ('CONCLUIDA','CANCELADA')", name=op.f('ck_vendas_status_valido')),
     sa.CheckConstraint('total > 0', name=op.f('ck_vendas_total_positivo')),
@@ -96,6 +98,7 @@ def upgrade() -> None:
     sa.Column('subtotal', sa.Numeric(precision=10, scale=2), nullable=False),
     sa.CheckConstraint('preco_unitario > 0', name=op.f('ck_itens_venda_preco_positivo')),
     sa.CheckConstraint('quantidade > 0', name=op.f('ck_itens_venda_quantidade_positiva')),
+    sa.CheckConstraint('subtotal > 0', name=op.f('ck_itens_venda_subtotal_positivo')),
     sa.ForeignKeyConstraint(['produto_id'], ['produtos.id'], name=op.f('fk_itens_venda_produto_id_produtos')),
     sa.ForeignKeyConstraint(['venda_id'], ['vendas.id'], name=op.f('fk_itens_venda_venda_id_vendas')),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_itens_venda'))
@@ -113,6 +116,9 @@ def upgrade() -> None:
     sa.Column('criado_em', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.CheckConstraint("tipo IN ('ENTRADA','SAIDA_VENDA','ESTORNO_CANCELAMENTO')", name=op.f('ck_movimentacoes_estoque_tipo_valido')),
     sa.CheckConstraint('quantidade > 0', name=op.f('ck_movimentacoes_estoque_quantidade_positiva')),
+    sa.CheckConstraint('saldo_anterior >= 0 AND saldo_posterior >= 0', name=op.f('ck_movimentacoes_estoque_saldos_nao_negativos')),
+    sa.CheckConstraint("(tipo = 'SAIDA_VENDA' AND saldo_posterior = saldo_anterior - quantidade) OR (tipo <> 'SAIDA_VENDA' AND saldo_posterior = saldo_anterior + quantidade)", name=op.f('ck_movimentacoes_estoque_saldo_confere')),
+    sa.CheckConstraint("(tipo = 'ENTRADA') = (venda_id IS NULL)", name=op.f('ck_movimentacoes_estoque_venda_conforme_tipo')),
     sa.ForeignKeyConstraint(['produto_id'], ['produtos.id'], name=op.f('fk_movimentacoes_estoque_produto_id_produtos')),
     sa.ForeignKeyConstraint(['venda_id'], ['vendas.id'], name=op.f('fk_movimentacoes_estoque_venda_id_vendas')),
     sa.ForeignKeyConstraint(['vendedor_id'], ['vendedores.id'], name=op.f('fk_movimentacoes_estoque_vendedor_id_vendedores')),

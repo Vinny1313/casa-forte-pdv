@@ -16,6 +16,14 @@ class MovimentacaoEstoque(Base):
     __table_args__ = (
         CheckConstraint("tipo IN ('ENTRADA','SAIDA_VENDA','ESTORNO_CANCELAMENTO')", name="tipo_valido"),
         CheckConstraint("quantidade > 0", name="quantidade_positiva"),
+        CheckConstraint("saldo_anterior >= 0 AND saldo_posterior >= 0", name="saldos_nao_negativos"),
+        CheckConstraint(
+            "(tipo = 'SAIDA_VENDA' AND saldo_posterior = saldo_anterior - quantidade) "
+            "OR (tipo <> 'SAIDA_VENDA' AND saldo_posterior = saldo_anterior + quantidade)",
+            name="saldo_confere",
+        ),
+        # Saída e estorno vêm de uma venda; entrada não.
+        CheckConstraint("(tipo = 'ENTRADA') = (venda_id IS NULL)", name="venda_conforme_tipo"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)

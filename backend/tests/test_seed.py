@@ -65,3 +65,13 @@ def test_fixture_seed_devolve_objetos_por_nome(seed: dict) -> None:
     assert seed["Ana"].id is not None
     assert seed["Cimento CP-II 50kg"].unidade == "SACO"
     assert seed["João Pedreiro"].telefone == "92999990000"
+
+
+def test_seed_nao_recria_produto_renomeado(db: Session) -> None:
+    seed.executar(db)
+    cimento = db.scalar(select(Produto).where(Produto.nome == "Cimento CP-II 50kg"))
+    cimento.nome = "Cimento CP-II 50kg Votoran"
+    db.flush()
+    seed.executar(db)
+    assert db.scalar(select(Produto).where(Produto.nome == "Cimento CP-II 50kg")) is None
+    assert _contagens(db) == (4, 5, 1)

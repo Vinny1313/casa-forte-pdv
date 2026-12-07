@@ -1,4 +1,8 @@
-"""Dados de partida dos critérios de aceite. Idempotente: cria só o que não existe, buscando pelo nome."""
+"""Dados de partida dos critérios de aceite.
+
+Idempotente: só grava em banco vazio (sem vendedores). Assim um produto renomeado pelo dono
+não volta com o nome antigo e estoque de demonstração a cada reinício do container.
+"""
 
 from decimal import Decimal
 
@@ -26,7 +30,9 @@ def _existe(db: Session, modelo, nome: str) -> bool:
 
 
 def executar(db: Session) -> None:
-    """Grava os dados que faltam e faz flush; quem chama decide o commit."""
+    """Grava os dados em banco vazio e faz flush; quem chama decide o commit."""
+    if db.scalar(select(Vendedor.id).limit(1)) is not None:
+        return
     for nome in VENDEDORES:
         if not _existe(db, Vendedor, nome):
             db.add(Vendedor(nome=nome))

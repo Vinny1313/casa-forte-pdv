@@ -17,6 +17,12 @@ class Venda(Base):
         CheckConstraint("status IN ('CONCLUIDA','CANCELADA')", name="status_valido"),
         CheckConstraint("total > 0", name="total_positivo"),
         CheckConstraint("forma_pagamento <> 'A_PRAZO' OR cliente_id IS NOT NULL", name="a_prazo_exige_cliente"),  # RN04
+        CheckConstraint(  # RN10: cancelada sempre diz quando, quem e por quê
+            "(status = 'CONCLUIDA' AND cancelada_em IS NULL AND cancelada_por IS NULL AND motivo_cancelamento IS NULL) "
+            "OR (status = 'CANCELADA' AND cancelada_em IS NOT NULL AND cancelada_por IS NOT NULL "
+            "AND char_length(trim(motivo_cancelamento)) > 0)",
+            name="cancelamento_auditado",
+        ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -34,7 +40,7 @@ class Venda(Base):
     vendedor: Mapped[Vendedor] = relationship(foreign_keys=[vendedor_id])
     cliente: Mapped[Cliente | None] = relationship()
     itens: Mapped[list["ItemVenda"]] = relationship(
-        back_populates="venda", order_by="ItemVenda.id", cascade="all, delete-orphan"
+        back_populates="venda", order_by="ItemVenda.id", cascade="save-update, merge"  # nada é apagado
     )
 
 
@@ -43,6 +49,7 @@ class ItemVenda(Base):
     __table_args__ = (
         CheckConstraint("quantidade > 0", name="quantidade_positiva"),
         CheckConstraint("preco_unitario > 0", name="preco_positivo"),  # RN09
+        CheckConstraint("subtotal > 0", name="subtotal_positivo"),  # sem linha de R$ 0,00 no comprovante
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)

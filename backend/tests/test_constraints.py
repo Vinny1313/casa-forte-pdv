@@ -147,3 +147,74 @@ def test_venda_itens_em_ordem_de_id(db: Session) -> None:
     assert [i.id for i in recarregada.itens] == sorted(i.id for i in recarregada.itens)
     assert recarregada.status == "CONCLUIDA"
     assert recarregada.criado_em is not None
+
+
+def test_venda_cancelada_sem_auditoria_recusada(db: Session) -> None:
+    _recusa(db, _venda(Vendedor(nome="Ana"), status="CANCELADA"), regra="ck_vendas_cancelamento_auditado")
+
+
+def test_venda_concluida_com_dados_de_cancelamento_recusada(db: Session) -> None:
+    venda = _venda(Vendedor(nome="Ana"), motivo_cancelamento="cliente desistiu")
+    _recusa(db, venda, regra="ck_vendas_cancelamento_auditado")
+
+
+def test_item_subtotal_zero_recusado(db: Session) -> None:
+    # 0,01 kg × R$ 0,15 = 0,0015 → arredonda para R$ 0,00: linha zerada no comprovante.
+    item = ItemVenda(
+        venda=_venda(Vendedor(nome="Ana")),
+        produto=_produto(nome="Areia", unidade="KG", preco_venda=Decimal("0.15")),
+        quantidade=Decimal("0.01"),
+        preco_unitario=Decimal("0.15"),
+        subtotal=Decimal("0.00"),
+    )
+    _recusa(db, item, regra="ck_itens_venda_subtotal_positivo")
+
+
+def _mov(**campos) -> MovimentacaoEstoque:
+    dados = {
+        "produto": _produto(),
+        "vendedor": Vendedor(nome="Ana"),
+        "tipo": "ENTRADA",
+        "quantidade": Decimal("5"),
+        "saldo_anterior": Decimal("20"),
+        "saldo_posterior": Decimal("25"),
+    }
+    dados.update(campos)
+    return MovimentacaoEstoque(**dados)
+
+
+def test_movimentacao_entrada_coerente_aceita(db: Session) -> None:
+    _gravar(db, _mov())
+
+
+def test_movimentacao_saldo_que_nao_fecha_recusada(db: Session) -> None:
+    _recusa(db, _mov(saldo_posterior=Decimal("26")), regra="ck_movimentacoes_estoque_saldo_confere")
+
+
+def test_movimentacao_saida_sem_venda_recusada(db: Session) -> None:
+    mov = _mov(tipo="SAIDA_VENDA", saldo_posterior=Decimal("15"))
+    _recusa(db, mov, regra="ck_movimentacoes_estoque_venda_conforme_tipo")
+
+
+def test_movimentacao_saldo_negativo_recusado(db: Session) -> None:
+    mov = _mov(saldo_anterior=Decimal("-5"), saldo_posterior=Decimal("0"))
+    _recusa(db, mov, regra="ck_movimentacoes_estoque_saldos_nao_negativos")
+
+
+def test_cpf_cnpj_vazio_recusado(db: Session) -> None:
+    _recusa(db, Cliente(nome="A", telefone="1", cpf_cnpj=""), regra="ck_clientes_cpf_cnpj_formato")
+
+
+def test_estoque_minimo_fracionado_em_saco_recusado(db: Session) -> None:
+    _recusa(db, _produto(estoque_minimo=Decimal("2.5")), regra="ck_produtos_inteiro_por_unidade")
+
+
+def test_tirar_item_da_venda_nao_apaga_o_item(db: Session) -> None:
+    venda = _venda(Vendedor(nome="Ana"))
+    item = ItemVenda(produto=_produto(), quantidade=Decimal("1"), preco_unitario=Decimal("38"), subtotal=Decimal("38"))
+    venda.itens.append(item)
+    _gravar(db, venda)
+    venda.itens.remove(item)
+    with pytest.raises(IntegrityError):  # nada é apagado: o banco recusa o item órfão
+        db.flush()
+    db.rollback()

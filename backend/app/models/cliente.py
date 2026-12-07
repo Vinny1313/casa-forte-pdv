@@ -12,6 +12,7 @@ class Cliente(Base):
     __table_args__ = (
         CheckConstraint("saldo_devedor >= 0", name="saldo_nao_negativo"),  # RN06
         CheckConstraint("telefone ~ '^[0-9]+$'", name="telefone_so_digitos"),
+        CheckConstraint("cpf_cnpj ~ '^([0-9]{11}|[0-9]{14})$'", name="cpf_cnpj_formato"),  # NULL passa
         # Único só quando informado: vários clientes sem CPF/CNPJ convivem.
         Index("uq_clientes_cpf_cnpj", "cpf_cnpj", unique=True, postgresql_where=text("cpf_cnpj IS NOT NULL")),
     )
