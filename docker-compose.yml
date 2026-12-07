@@ -31,7 +31,14 @@ services:
       timeout: 3s
       retries: 20
 
-  # frontend: entra na Tarefa 12 (Next.js na porta 3000)
+  frontend:
+    build: ./frontend
+    restart: on-failure
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
 
 volumes:
   dados_db:
