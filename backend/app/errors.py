@@ -56,6 +56,44 @@ _HTTP = {
 }
 
 
+# Texto para o atendente quando o banco recusa uma operação (CONFLITO_DADOS).
+# Um teste garante que toda constraint dos modelos tem entrada aqui.
+_VENDEDOR = "o vendedor informado não existe"
+_PRODUTO = "o produto informado não existe"
+_CLIENTE = "o cliente informado não existe"
+_VENDA = "a venda informada não existe"
+MENSAGENS_DO_BANCO = {
+    "ck_clientes_saldo_nao_negativo": "o saldo devedor do cliente não pode ficar negativo",
+    "ck_clientes_telefone_so_digitos": "o telefone deve ter só números",
+    "uq_clientes_cpf_cnpj": "já existe um cliente com este CPF/CNPJ",
+    "ck_produtos_estoque_nao_negativo": "o estoque não pode ficar negativo",
+    "ck_produtos_inteiro_por_unidade": "produto vendido por unidade ou saco não aceita quantidade fracionada",
+    "ck_produtos_minimo_nao_negativo": "o estoque mínimo não pode ser negativo",
+    "ck_produtos_preco_positivo": "o preço de venda deve ser maior que zero",
+    "ck_produtos_unidade_valida": "a unidade deve ser UN, KG, M ou SACO",
+    "ck_pagamentos_fiado_valor_positivo": "o valor do pagamento deve ser maior que zero",
+    "fk_pagamentos_fiado_cliente_id_clientes": _CLIENTE,
+    "fk_pagamentos_fiado_vendedor_id_vendedores": _VENDEDOR,
+    "ck_vendas_a_prazo_exige_cliente": "venda a prazo precisa de um cliente",
+    "ck_vendas_forma_pagamento_valida": "a forma de pagamento deve ser à vista ou a prazo",
+    "ck_vendas_status_valido": "o status da venda é inválido",
+    "ck_vendas_total_positivo": "o total da venda deve ser maior que zero",
+    "fk_vendas_cancelada_por_vendedores": _VENDEDOR,
+    "fk_vendas_cliente_id_clientes": _CLIENTE,
+    "fk_vendas_vendedor_id_vendedores": _VENDEDOR,
+    "uq_vendas_idempotency_key": "esta venda já foi registrada",
+    "ck_itens_venda_preco_positivo": "o preço do item deve ser maior que zero",
+    "ck_itens_venda_quantidade_positiva": "a quantidade do item deve ser maior que zero",
+    "fk_itens_venda_produto_id_produtos": _PRODUTO,
+    "fk_itens_venda_venda_id_vendas": _VENDA,
+    "ck_movimentacoes_estoque_quantidade_positiva": "a quantidade movimentada deve ser maior que zero",
+    "ck_movimentacoes_estoque_tipo_valido": "o tipo de movimentação é inválido",
+    "fk_movimentacoes_estoque_produto_id_produtos": _PRODUTO,
+    "fk_movimentacoes_estoque_venda_id_vendas": _VENDA,
+    "fk_movimentacoes_estoque_vendedor_id_vendedores": _VENDEDOR,
+}
+
+
 class _CtxSeguro(dict):
     """Formatação que não quebra se faltar uma chave no ctx do Pydantic."""
 
@@ -99,7 +137,7 @@ def registrar_handlers(app: FastAPI) -> None:
     def _integridade(_: Request, exc: IntegrityError) -> JSONResponse:
         diag = getattr(exc.orig, "diag", None)
         regra = getattr(diag, "constraint_name", None)
-        detalhe = f"a regra {regra} do banco foi violada" if regra else "os dados violam uma regra do banco"
+        detalhe = MENSAGENS_DO_BANCO.get(regra or "", "os dados violam uma regra do banco")
         return JSONResponse(status_code=409, content=_corpo("CONFLITO_DADOS", f"Operação recusada: {detalhe}."))
 
     @app.exception_handler(StarletteHTTPException)

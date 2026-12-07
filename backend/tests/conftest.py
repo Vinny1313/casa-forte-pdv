@@ -65,6 +65,12 @@ def _integridade_real(db: Session = Depends(get_db)):
     db.execute(text("INSERT INTO _dup VALUES (1)"))
 
 
+@_rotas_teste.get("/estoque-negativo")
+def _estoque_negativo(db: Session = Depends(get_db)):
+    db.add(Produto(nome="X", unidade="KG", preco_venda=Decimal("1"), estoque_atual=Decimal("-1")))
+    db.flush()
+
+
 @_rotas_teste.get("/consulta")
 def _consulta(db: Session = Depends(get_db)):
     return {"ok": db.execute(text("SELECT 1")).scalar()}

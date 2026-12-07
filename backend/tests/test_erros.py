@@ -57,3 +57,29 @@ def test_json_malformado(client):
     r = client.post("/_teste/validacao", content=b"{nao e json", headers={"content-type": "application/json"})
     assert r.status_code == 422
     assert r.json() == {"erro": "ENTRADA_INVALIDA", "mensagem": "Requisição com JSON inválido."}
+
+
+def test_conflito_de_dados_explica_a_regra_em_portugues(client) -> None:
+    r = client.get("/_teste/estoque-negativo")
+    assert r.status_code == 409
+    assert r.json() == {
+        "erro": "CONFLITO_DADOS",
+        "mensagem": "Operação recusada: o estoque não pode ficar negativo.",
+    }
+
+
+def test_conflito_de_regra_desconhecida_nao_mostra_nome_tecnico(client) -> None:
+    r = client.get("/_teste/integridade-real")
+    assert r.json()["mensagem"] == "Operação recusada: os dados violam uma regra do banco."
+
+
+def test_toda_regra_do_banco_tem_mensagem() -> None:
+    from app.errors import MENSAGENS_DO_BANCO
+    from app.models import Base
+
+    nomes = set()
+    for tabela in Base.metadata.sorted_tables:
+        nomes |= {c.name for c in tabela.constraints if not c.name.startswith("pk_")}
+        nomes |= {i.name for i in tabela.indexes if i.unique}
+    faltando = sorted(nomes - MENSAGENS_DO_BANCO.keys())
+    assert faltando == []
