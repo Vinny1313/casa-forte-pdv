@@ -35,7 +35,7 @@ docker compose up -d --build
 
 ```bash
 docker compose exec backend pytest          # 205 testes do back-end, inclusive test_ca01 a test_ca12
-docker compose exec backend pytest -k ca    # só os critérios de aceite
+docker compose exec backend pytest -k "test_ca0 or test_ca1"    # só os critérios de aceite (CA01–CA12)
 ```
 
 Os testes rodam num banco próprio e não mexem nos dados da loja. O front tem testes das contas do carrinho e da leitura de números (`cd frontend && npm test`, precisa de Node 24). O GitHub Actions roda as duas suítes e o build do front a cada push.

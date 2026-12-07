@@ -155,10 +155,10 @@ casa-forte-pdv/
 
 1. [x] Aceitar ou ajustar este ADR (principalmente a troca do login pelo seletor de vendedor).
 2. [x] Gerar a v3 do documento mestre a partir desta decisão.
-3. [ ] Criar a tabela `vendedores` (nome, ativo) e registrar `vendedor_id` em vendas, entradas, pagamentos e cancelamentos.
-4. [ ] Implementar o núcleo (4 módulos + RN01–RN10) com testes a cada regra.
-5. [ ] Implementar os 6 diferenciais.
-6. [ ] Implementar o extrato do cliente e o comprovante imprimível.
-7. [ ] Configurar o CI e colocar o badge no README.
-8. [ ] Escrever o README: rodar em 3 comandos, stack e porquê, decisões, o que ficou de fora e como iria para produção.
-9. [ ] Ensaio do CA13: clonar numa pasta limpa, seguir só o README e passar por CA01–CA12 à mão.
+3. [x] Criar a tabela `vendedores` (nome, ativo) e registrar `vendedor_id` em vendas, entradas, pagamentos e cancelamentos.
+4. [x] Implementar o núcleo (4 módulos + RN01–RN10) com testes a cada regra.
+5. [x] Implementar os 6 diferenciais.
+6. [x] Implementar o extrato do cliente e o comprovante imprimível.
+7. [x] Configurar o CI e colocar o badge no README.
+8. [x] Escrever o README: rodar em 3 comandos, stack e porquê, decisões, o que ficou de fora e como iria para produção.
+9. [x] Ensaio do CA13: clonar numa pasta limpa, seguir só o README e passar por CA01–CA12 à mão.
