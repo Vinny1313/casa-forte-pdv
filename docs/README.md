@@ -2,7 +2,7 @@
 
 Aqui está tudo o que foi pensado, decidido e registrado para construir o Casa Forte PDV: o enunciado, a arquitetura, a identidade visual, o planejamento dia a dia e o diário de bordo. Cada seção abaixo resume um documento em poucas linhas. Para ler o documento completo, use o link da seção.
 
-Para rodar o sistema e ver as telas, volte ao [README principal](../README.md).
+Para rodar o sistema e ver as telas, volte ao [README principal](../README.md). Para testar tudo com um comando ou apresentar o sistema com a simulação de um dia na loja, veja os scripts em [`scripts/`](../scripts/) (explicados em [Como testar](../README.md#como-testar)).
 
 ## Por onde começar
 
@@ -121,14 +121,16 @@ Cada dia tem um plano próprio, com as tarefas em passos e o teste escrito antes
 | [6. Integração](planejamento/dias/dia-6-integracao.md) | Balcão, histórico com cancelamento, comprovante, fiado, extrato e resumo do dia |
 | [7. Entrega](planejamento/dias/dia-7-entrega.md) | Refatoração, auditoria de dependências, README e ensaio do CA13 numa pasta limpa |
 
+**Fora do cronograma**, depois da entrega: uma revisão de qualidade independente (correções de robustez e desempenho), o teste da operação completa e a simulação de demonstração em script. Está no [diário de 07/12](arquitetura/diario-bordo/07-12-2026.md#manhã--revisão-de-qualidade-testes-da-operação-e-demonstração), itens 52–56.
+
 ## Diário de bordo
 
 > **[Ler o diário de bordo completo](arquitetura/diario-bordo/README.md)**
 
-O que foi feito, quando e por quê, com um arquivo por dia de trabalho. Cada dia tem as atividades numeradas, as decisões, os pontos de atenção e as pendências. O plano previa uma semana, e o trabalho andou mais rápido: os dias 3 a 7 foram antecipados e feitos em 07/12.
+O que foi feito, quando e por quê, com um arquivo por dia de trabalho. Cada dia tem as atividades numeradas, as decisões, os pontos de atenção e as pendências. O plano previa uma semana, e o trabalho andou mais rápido: os dias 3 a 7 foram antecipados e feitos em 07/12, seguidos de uma rodada de qualidade que não estava no plano.
 
 - **[06/12/2026](arquitetura/diario-bordo/06-12-2026.md):** a avaliação da arquitetura e o enxugamento (v1 → v3), o cronograma, e os dias 1 e 2 (fundação e banco).
-- **[07/12/2026](arquitetura/diario-bordo/07-12-2026.md):** os dias 3 a 7 (API completa, identidade visual, telas, integração e entrega), cada um com uma revisão independente. Também traz o README com as telas e a correção das fotos dos produtos.
+- **[07/12/2026](arquitetura/diario-bordo/07-12-2026.md):** os dias 3 a 7 (API completa, identidade visual, telas, integração e entrega), cada um com uma revisão independente. Também traz o README com as telas, a correção das fotos dos produtos, o índice da documentação, a identidade visual enriquecida e a revisão de qualidade (pagamento e entrada que não duplicam, limites nas listas, tempo máximo de espera no banco, teste da operação completa e simulação de demonstração).
 
 ---
 

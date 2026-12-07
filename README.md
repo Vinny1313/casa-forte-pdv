@@ -117,7 +117,7 @@ Os seis diferenciais pedidos no enunciado estão todos feitos:
 
 | Diferencial | Como ficou |
 |---|---|
-| **Testes automatizados** | 205 testes no back-end contra PostgreSQL real, um `test_caNN` para cada critério de aceite, mais concorrência, idempotência e a conta do saldo. O front testa as contas do carrinho |
+| **Testes automatizados** | 223 testes no back-end contra PostgreSQL real, um `test_caNN` para cada critério de aceite, mais concorrência, idempotência e a conta do saldo. O front testa as contas do carrinho. Um script confere a operação inteira pela API, de ponta a ponta ([Como testar](#como-testar)) |
 | **Docker Compose** | `docker compose up -d --build` sobe banco, API e front, aplica a migração e carrega a base de demonstração |
 | **Histórico de estoque** | Cada entrada, venda e cancelamento vira uma movimentação, com saldo antes e depois e o vendedor |
 | **Resumo do dia** | Vendido hoje, total a receber, estoque baixo com atalho de entrada, maiores devedores e vendas do dia |
@@ -128,10 +128,13 @@ E o que veio de olhar para a loja, não só para o enunciado:
 
 - **Extrato do cliente e comprovante de retirada.** Acabam com a discussão sobre o que foi levado no fiado.
 - **Seletor de vendedor no lugar do login.** O terminal do balcão é compartilhado, e cada venda, entrada, pagamento e cancelamento registra quem fez.
-- **Venda que não duplica.** Chave de idempotência por venda e a venda aberta salva na aba: queda de rede ou página recarregada não gravam a mesma venda duas vezes.
+- **Nada é gravado duas vezes.** Chave de idempotência na venda, no pagamento do fiado e na entrada de estoque, e a venda aberta salva na aba: queda de rede, clique repetido ou página recarregada não gravam a mesma operação duas vezes.
 - **Último saco vendido uma vez só.** A venda trava as linhas dos produtos (`SELECT … FOR UPDATE`) em ordem, e o banco tem `CHECK` para estoque e saldo nunca ficarem negativos.
 - **Conta certa no dinheiro e na metragem.** `NUMERIC` no banco e contas em inteiros no front (milésimos e centavos): 7,5 m de fio a R$ 1,99 dá R$ 14,93, sem erro de ponto flutuante.
 - **Pensado para o balcão.** Fonte legível de 18 px, contraste alto, tudo por teclado na venda, tema claro e escuro, e as fontes servidas pelo próprio sistema (não depende de internet).
+- **Um caixa travado não trava a loja.** O banco desiste de esperar um bloqueio em 5 s e a tela mostra "sistema ocupado"; o healthcheck só fica verde com o banco respondendo, e os erros ficam no log.
+- **Revisão de qualidade independente** ao fim do projeto: nenhum bug crítico, os achados importantes corrigidos com teste antes do código ([diário, itens 52–56](docs/arquitetura/diario-bordo/07-12-2026.md#manhã--revisão-de-qualidade-testes-da-operação-e-demonstração)).
+- **Teste da operação completa e simulação de demonstração** em script: um comando confere tudo numa pilha separada, e outro narra um dia na loja para apresentar o sistema.
 - **CI no GitHub Actions** rodando as duas suítes e o build a cada push, com o badge no topo.
 
 <p align="center"><img src="docs/readme/13-tema-escuro.png" alt="Resumo do dia no tema escuro" width="80%"></p>
@@ -242,8 +245,12 @@ Também dá para ver o extrato do João (Fiado → nome do cliente), cancelar um
 - Backup diário com `pg_dump` agendado.
 - Testes de ponta a ponta da interface com Playwright.
 - Conversão de unidades (vender cimento por kg a partir do saco).
-- Pagamento de fiado vinculado às vendas, o que permitiria cancelamento parcial, e chave de idempotência também no pagamento.
+- Pagamento de fiado vinculado às vendas, o que permitiria cancelamento parcial.
+- Paginação no histórico de vendas (hoje traz as 500 mais recentes, e o filtro de datas alcança as antigas) e busca com índice trigram se o catálogo crescer.
+- Os achados menores que ficaram da revisão de qualidade: a chave da venda conferir se o carrinho é o mesmo, o fuso da loja vir da API para o front, e a API e o `/docs` fechados para a rede (só o front acessa).
 
 ## Documentação
 
 Tudo em [`docs/`](docs/README.md): o enunciado, o [documento mestre](docs/arquitetura/documento-mestre-v3.md) (fluxos, regras, modelo de dados), decisões e ADRs, diagramas, identidade visual, o planejamento dia a dia e o [diário de bordo](docs/arquitetura/diario-bordo/README.md).
+
+Os scripts de teste e de demonstração estão em [`scripts/`](scripts/): `testar.sh`, `operacao_completa.py` e `demonstracao.py` (explicados em [Como testar](#como-testar)).
