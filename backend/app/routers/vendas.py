@@ -2,7 +2,7 @@ from datetime import date
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Header, Response
+from fastapi import APIRouter, Depends, Header, Query, Response
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -43,10 +43,14 @@ def listar(
     ate: date | None = None,
     forma: FormaPagamento | None = None,
     status: StatusVenda | None = None,
+    limite: Annotated[int, Query(ge=1, le=1000)] = 500,
     db: Session = Depends(get_db),
 ):
-    """Histórico, mais recente primeiro. de/ate são dias da loja (fuso TZ_LOJA)."""
-    return vendas.listar(db, de, ate, forma, status)
+    """Histórico, mais recente primeiro. de/ate são dias da loja (fuso TZ_LOJA).
+
+    Sem filtro, traz as 500 mais recentes: o histórico de anos não vai inteiro a cada visita.
+    """
+    return vendas.listar(db, de, ate, forma, status, limite)
 
 
 @router.get("/{venda_id}", response_model=VendaSaida)

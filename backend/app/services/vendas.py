@@ -132,7 +132,8 @@ def criar_venda(db: Session, dados: VendaCriar, chave: UUID) -> ResultadoVenda:
 
     cliente = None
     if dados.cliente_id is not None:
-        cliente = clientes.obter(db, dados.cliente_id, bloquear=a_prazo)
+        # Bloqueia mesmo à vista: o saldo_devedor_apos do comprovante não pode ser lido no meio de um pagamento.
+        cliente = clientes.obter(db, dados.cliente_id, bloquear=True)
 
     total = sum(subtotais.values(), Decimal("0"))
     venda = Venda(
@@ -181,9 +182,23 @@ def criar_venda(db: Session, dados: VendaCriar, chave: UUID) -> ResultadoVenda:
     return ResultadoVenda(venda, sorted(abaixo, key=lambda p: p.nome), nova=True)
 
 
+def _validar_periodo(de: date | None, ate: date | None) -> None:
+    # 31/12/9999 não tem "dia seguinte" (fim_do_dia estouraria): vira 422 em vez de erro interno.
+    if date.max in (de, ate):
+        raise ErroNegocio("ENTRADA_INVALIDA", "Data fora do calendário aceito.", 422)
+    if de is not None and ate is not None and de > ate:
+        raise ErroNegocio("ENTRADA_INVALIDA", "A data inicial não pode ser depois da data final.", 422)
+
+
 def listar(
-    db: Session, de: date | None, ate: date | None, forma: str | None, status: str | None
+    db: Session,
+    de: date | None,
+    ate: date | None,
+    forma: str | None,
+    status: str | None,
+    limite: int | None = None,
 ) -> list[Venda]:
+    _validar_periodo(de, ate)
     consulta = (
         select(Venda)
         .options(joinedload(Venda.vendedor), joinedload(Venda.cliente))
@@ -197,6 +212,8 @@ def listar(
         consulta = consulta.where(Venda.forma_pagamento == forma)
     if status is not None:
         consulta = consulta.where(Venda.status == status)
+    if limite is not None:
+        consulta = consulta.limit(limite)
     return list(db.scalars(consulta))
 
 

@@ -9,7 +9,7 @@
   <img src="https://img.shields.io/badge/SQLAlchemy-2-D71F00?logo=sqlalchemy&logoColor=white" alt="SQLAlchemy 2">
   <img src="https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL 17">
   <img src="https://img.shields.io/badge/Alembic-migrações-6BA81E" alt="Alembic">
-  <img src="https://img.shields.io/badge/pytest-205_testes-0A9EDC?logo=pytest&logoColor=white" alt="pytest">
+  <img src="https://img.shields.io/badge/pytest-223_testes-0A9EDC?logo=pytest&logoColor=white" alt="pytest">
   <br>
   <img src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white" alt="Next.js 16">
   <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React 19">
@@ -165,11 +165,29 @@ docker compose up -d --build
 ## Como testar
 
 ```bash
-docker compose exec backend pytest          # 205 testes do back-end, inclusive test_ca01 a test_ca12
+docker compose exec backend pytest          # 223 testes do back-end, inclusive test_ca01 a test_ca12
 docker compose exec backend pytest -k "test_ca0 or test_ca1"    # só os critérios de aceite (CA01–CA12)
 ```
 
 Os testes rodam num banco próprio e não mexem nos dados da loja. O front tem testes das contas do carrinho e da leitura de números (`cd frontend && npm test`, precisa de Node 24). O GitHub Actions roda as duas suítes e o build do front a cada push.
+
+### Tudo de uma vez: `scripts/testar.sh`
+
+```bash
+bash scripts/testar.sh            # pytest + npm test + operação completa, numa pilha Docker separada
+bash scripts/testar.sh --rapido   # só pytest e npm test
+```
+
+O script sobe um banco e uma API **só para o teste** (projeto `casaforte-teste`, porta 18000), roda as três etapas e apaga tudo no fim: o banco da loja não é tocado. A terceira etapa, [`scripts/operacao_completa.py`](scripts/operacao_completa.py), percorre a operação inteira pela API de verdade e confere cada número: cadastro, venda à vista, clique duplo, estoque insuficiente, fiado, pagamento (inclusive repetido), extrato, cancelamento, entrada de estoque, resumo do dia, **8 caixas disputando os 5 últimos sacos** (passam exatamente 5) e o tempo de resposta de cada tela (mediana e p95).
+
+### Demonstração: um dia na loja
+
+```bash
+python scripts/demonstracao.py           # pausa curta entre os passos
+python scripts/demonstracao.py --passo   # espera Enter a cada passo, para apresentar ao vivo
+```
+
+Com o sistema ligado e o navegador aberto em `localhost:3000`, o script narra um dia de trabalho em 10 passos (abertura, chegada do caminhão, vendas no balcão, clique duplo, pedido acima do estoque, fiado, cliente nova, cancelamento, pagamento e fechamento) e diz em que tela olhar a cada passo. Ele grava de verdade no banco: é para ver as telas mudarem. Os dois scripts usam só a biblioteca padrão do Python 3.10+.
 
 ## ⚠️ Rodar só na rede da loja
 

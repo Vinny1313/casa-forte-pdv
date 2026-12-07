@@ -1,6 +1,7 @@
 from typing import Annotated
+from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Header, Query, Response
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -32,8 +33,18 @@ def atualizar(produto_id: int, dados: ProdutoAtualizar, db: Session = Depends(ge
 
 
 @router.post("/{produto_id}/entradas", response_model=MovimentacaoSaida, status_code=201)
-def registrar_entrada(produto_id: int, dados: EntradaEstoque, db: Session = Depends(get_db)):
-    return produtos.registrar_entrada(db, produto_id, dados.quantidade, dados.vendedor_id)
+def registrar_entrada(
+    produto_id: int,
+    dados: EntradaEstoque,
+    response: Response,
+    chave: Annotated[UUID | None, Header(alias="Idempotency-Key")] = None,
+    db: Session = Depends(get_db),
+):
+    """201 na entrada nova; 200 com a mesma entrada quando a chave já foi usada (clique repetido)."""
+    mov, nova = produtos.registrar_entrada(db, produto_id, dados.quantidade, dados.vendedor_id, chave)
+    if not nova:
+        response.status_code = 200
+    return mov
 
 
 @router.get("/{produto_id}/movimentacoes", response_model=list[MovimentacaoSaida])

@@ -49,7 +49,7 @@ export default function FormProduto({ produto, onSalvo, onCancelar }) {
     setSalvando(true);
     try {
       const corpo = { nome, unidade, preco_venda: precoOk, estoque_minimo: minimoOk };
-      if (imagem) corpo.imagem = imagem;
+      if (imagem || editando) corpo.imagem = imagem; // na edição, null tira a foto
       const salvo = editando
         ? await api.put(`/produtos/${produto.id}`, corpo)
         : await api.post("/produtos", {
@@ -113,12 +113,9 @@ export default function FormProduto({ produto, onSalvo, onCancelar }) {
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 font-bold">Foto do produto</legend>
         <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
-          {/* A API ainda não apaga uma foto já salva, então "Sem foto" só aparece no cadastro ou quando não há foto. */}
-          {(!editando || !produto?.imagem) && (
-            <OpcaoFoto selecionada={imagem === null} onEscolher={() => setImagem(null)} rotulo="Sem foto">
-              <FotoProduto imagem={null} nome="Sem foto" tamanho="size-14" />
-            </OpcaoFoto>
-          )}
+          <OpcaoFoto selecionada={imagem === null} onEscolher={() => setImagem(null)} rotulo="Sem foto">
+            <FotoProduto imagem={null} nome="Sem foto" tamanho="size-14" />
+          </OpcaoFoto>
           {FOTOS.map((foto) => (
             <OpcaoFoto
               key={foto.caminho}

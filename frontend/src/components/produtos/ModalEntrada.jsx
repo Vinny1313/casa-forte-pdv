@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import FotoProduto from "@/components/FotoProduto";
 import { useVendedor } from "@/components/SeletorVendedor";
 import Alerta from "@/components/ui/Alerta";
@@ -8,6 +8,7 @@ import Botao from "@/components/ui/Botao";
 import Campo from "@/components/ui/Campo";
 import Modal from "@/components/ui/Modal";
 import { api, mensagemDeErro } from "@/services/api";
+import { novaChave } from "@/lib/chave";
 import { ROTULO_UNIDADE, parseDecimal, qtd } from "@/lib/formato";
 
 // Entrada de mercadoria (§4.2). Exige vendedor, aceita vírgula e mostra a unidade ao lado (§10).
@@ -17,8 +18,11 @@ export default function ModalEntrada({ produto, onFechar, onRegistrada }) {
   const [erroCampo, setErroCampo] = useState(null);
   const [erro, setErro] = useState(null);
   const [salvando, setSalvando] = useState(false);
+  // Mesma chave até dar certo: clique repetido depois de resposta perdida não soma a carga duas vezes.
+  const chave = useRef(null);
 
   useEffect(() => {
+    chave.current = novaChave();
     setQuantidade("");
     setErroCampo(null);
     setErro(null);
@@ -35,7 +39,9 @@ export default function ModalEntrada({ produto, onFechar, onRegistrada }) {
     setErro(null);
     setSalvando(true);
     try {
-      const mov = await api.post(`/produtos/${produto.id}/entradas`, { quantidade: valor, vendedor_id: vendedor.id });
+      const corpo = { quantidade: valor, vendedor_id: vendedor.id };
+      const mov = await api.post(`/produtos/${produto.id}/entradas`, corpo, { "Idempotency-Key": chave.current });
+      chave.current = novaChave();
       onRegistrada(mov);
     } catch (e) {
       setErro(mensagemDeErro(e));

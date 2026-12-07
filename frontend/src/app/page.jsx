@@ -20,15 +20,13 @@ export default function Inicio() {
 
   const carregar = useCallback(async () => {
     try {
-      const dados = await api.get("/dashboard");
+      // Só o que a tela mostra: 5 devedores e 8 vendas. O fiado não depende do resumo, então vai junto.
+      const [dados, fiado] = await Promise.all([api.get("/dashboard"), api.get("/fiado", { ordem: "valor", limite: 5 })]);
       // "Hoje" é o dia da loja (fuso de Manaus), que a API devolve em dados.data.
-      const [vendas, fiado] = await Promise.all([
-        api.get("/vendas", { de: dados.data, ate: dados.data }),
-        api.get("/fiado", { ordem: "valor" }),
-      ]);
+      const vendas = await api.get("/vendas", { de: dados.data, ate: dados.data, limite: 8 });
       setResumo(dados);
       setVendasHoje(vendas);
-      setDevedores(fiado.slice(0, 5));
+      setDevedores(fiado);
       setErro(null);
     } catch (e) {
       setErro(mensagemDeErro(e));

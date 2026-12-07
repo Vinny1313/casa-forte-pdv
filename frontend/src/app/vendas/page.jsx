@@ -13,11 +13,12 @@ import { api } from "@/services/api";
 import { dataHora, reais } from "@/lib/formato";
 
 const FILTROS_VAZIOS = { de: "", ate: "", forma: "", status: "" };
+const LIMITE = 500; // a API traz no máximo as 500 mais recentes; o filtro de datas alcança as antigas
 
 // Histórico de vendas (§5.1, item 3): data, cliente, total, forma de pagamento e status.
 export default function Vendas() {
   const [filtros, setFiltros] = useState(FILTROS_VAZIOS);
-  const { dados: vendas, carregando, erro, setErro, recarregar: carregar } = useConsulta(() => api.get("/vendas", filtros), [filtros]);
+  const { dados: vendas, carregando, erro, setErro, recarregar: carregar } = useConsulta(() => api.get("/vendas", { ...filtros, limite: LIMITE }), [filtros]);
   const [aviso, setAviso] = useState(null);
   const [cancelando, setCancelando] = useState(null);
 
@@ -69,6 +70,9 @@ export default function Vendas() {
       <div className="mb-4 flex flex-col gap-2">
         <Alerta tipo="erro">{erro}</Alerta>
         <Alerta tipo="sucesso">{aviso}</Alerta>
+        {vendas.length >= LIMITE && (
+          <Alerta tipo="aviso">Mostrando as {LIMITE} vendas mais recentes. Use as datas para ver as mais antigas.</Alerta>
+        )}
       </div>
 
       <Tabela
