@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import Cabecalho from "@/components/Cabecalho";
 import ModalCancelar from "@/components/vendas/ModalCancelar";
 import Alerta from "@/components/ui/Alerta";
 import Botao from "@/components/ui/Botao";
 import { classeEntrada } from "@/components/ui/Campo";
 import Tabela, { Celula } from "@/components/ui/Tabela";
-import { api, mensagemDeErro } from "@/services/api";
+import { useConsulta } from "@/hooks/useConsulta";
+import { api } from "@/services/api";
 import { dataHora, reais } from "@/lib/formato";
 
 const FILTROS_VAZIOS = { de: "", ate: "", forma: "", status: "" };
@@ -16,32 +17,9 @@ const FILTROS_VAZIOS = { de: "", ate: "", forma: "", status: "" };
 // Histórico de vendas (§5.1, item 3): data, cliente, total, forma de pagamento e status.
 export default function Vendas() {
   const [filtros, setFiltros] = useState(FILTROS_VAZIOS);
-  const [vendas, setVendas] = useState([]);
-  const [carregando, setCarregando] = useState(true);
-  const [erro, setErro] = useState(null);
+  const { dados: vendas, carregando, erro, setErro, recarregar: carregar } = useConsulta(() => api.get("/vendas", filtros), [filtros]);
   const [aviso, setAviso] = useState(null);
   const [cancelando, setCancelando] = useState(null);
-  const pedido = useRef(0);
-
-  const carregar = useCallback(async () => {
-    const meu = ++pedido.current;
-    setCarregando(true);
-    try {
-      const dados = await api.get("/vendas", filtros);
-      if (meu === pedido.current) {
-        setVendas(dados);
-        setErro(null);
-      }
-    } catch (e) {
-      if (meu === pedido.current) setErro(mensagemDeErro(e));
-    } finally {
-      if (meu === pedido.current) setCarregando(false);
-    }
-  }, [filtros]);
-
-  useEffect(() => {
-    carregar();
-  }, [carregar]);
 
   const mudar = (campo) => (evento) => {
     setAviso(null);

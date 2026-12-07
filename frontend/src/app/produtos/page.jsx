@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import Cabecalho from "@/components/Cabecalho";
 import FotoProduto from "@/components/FotoProduto";
 import FormProduto from "@/components/produtos/FormProduto";
@@ -12,6 +12,7 @@ import { classeEntrada } from "@/components/ui/Campo";
 import Modal from "@/components/ui/Modal";
 import Tabela, { Celula } from "@/components/ui/Tabela";
 import { useBuscaDebounce } from "@/hooks/useBuscaDebounce";
+import { useConsulta } from "@/hooks/useConsulta";
 import { api, mensagemDeErro } from "@/services/api";
 import { qtd, reais } from "@/lib/formato";
 
@@ -22,39 +23,26 @@ export default function Produtos() {
   const termo = useBuscaDebounce(busca.trim());
   const [somenteBaixo, setSomenteBaixo] = useState(false);
   const [situacao, setSituacao] = useState("ativos");
-  const [produtos, setProdutos] = useState([]);
-  const [carregando, setCarregando] = useState(true);
-  const [erro, setErro] = useState(null);
+  const {
+    dados: produtos,
+    carregando,
+    erro,
+    setErro,
+    recarregar: carregar,
+  } = useConsulta(
+    () =>
+      api.get("/produtos", {
+        q: termo || undefined,
+        estoque_baixo: somenteBaixo || undefined,
+        ativo: SITUACOES[situacao],
+      }),
+    [termo, somenteBaixo, situacao],
+  );
   const [aviso, setAviso] = useState(null);
   const [formulario, setFormulario] = useState(null); // null | { produto? }
   const [entrada, setEntrada] = useState(null);
   const [extrato, setExtrato] = useState(null);
   const [alterando, setAlterando] = useState(null);
-  const pedido = useRef(0);
-
-  const carregar = useCallback(async () => {
-    const meu = ++pedido.current; // descarta respostas antigas quando a busca muda rápido
-    setCarregando(true);
-    try {
-      const dados = await api.get("/produtos", {
-        q: termo || undefined,
-        estoque_baixo: somenteBaixo || undefined,
-        ativo: SITUACOES[situacao],
-      });
-      if (meu === pedido.current) {
-        setProdutos(dados);
-        setErro(null);
-      }
-    } catch (e) {
-      if (meu === pedido.current) setErro(mensagemDeErro(e));
-    } finally {
-      if (meu === pedido.current) setCarregando(false);
-    }
-  }, [termo, somenteBaixo, situacao]);
-
-  useEffect(() => {
-    carregar();
-  }, [carregar]);
 
   async function alternarAtivo(produto) {
     setErro(null);

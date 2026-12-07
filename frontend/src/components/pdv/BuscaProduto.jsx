@@ -88,7 +88,8 @@ export default function BuscaProduto({ onAdicionar, refBusca, bloqueado = false 
         autoFocus
       />
       <Alerta tipo="erro">{erro}</Alerta>
-      <Alerta tipo="aviso">{semResultado}</Alerta>
+      {/* Lista vazia já diz "nenhum produto"; o aviso só aparece se a tela ainda mostra a busca anterior. */}
+      {produtos.length > 0 && <Alerta tipo="aviso">{semResultado}</Alerta>}
 
       {!carregando && produtos.length === 0 && !erro && (
         <p className="border-2 border-dashed border-borda p-4 text-texto-secundario">
