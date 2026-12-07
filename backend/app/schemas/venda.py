@@ -1,10 +1,10 @@
 from datetime import datetime
 from decimal import Decimal
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import ConfigDict, Field
+from pydantic import ConfigDict, Field, StringConstraints
 
-from app.schemas.comum import Entrada, Id, Quantidade, Saida
+from app.schemas.comum import SEM_BYTE_NULO, Entrada, Id, Quantidade, Saida
 
 FormaPagamento = Literal["A_VISTA", "A_PRAZO"]
 StatusVenda = Literal["CONCLUIDA", "CANCELADA"]
@@ -21,6 +21,11 @@ class VendaCriar(Entrada):
     forma_pagamento: FormaPagamento
     itens: list[ItemCriar] = Field(min_length=1, max_length=100)
     # "A prazo exige cliente" fica no service, para responder com o código próprio CLIENTE_OBRIGATORIO.
+
+
+class CancelamentoCriar(Entrada):
+    vendedor_id: Id
+    motivo: Annotated[str, StringConstraints(strip_whitespace=True, min_length=5, max_length=200, pattern=SEM_BYTE_NULO)]
 
 
 class VendedorResumo(Saida):

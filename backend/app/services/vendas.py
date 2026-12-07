@@ -8,7 +8,7 @@ from datetime import date
 from decimal import Decimal
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload, selectinload
 
@@ -190,3 +190,36 @@ def listar(
         consulta = consulta.where(Venda.status == status)
     return list(db.scalars(consulta))
 
+
+
+def cancelar_venda(db: Session, venda_id: int, vendedor_id: int, motivo: str) -> Venda:
+    """§4.4 (RN10): devolve o estoque e, se a prazo, abate o débito. Bloqueio: venda → produtos → cliente."""
+    vendedor = obter_vendedor_ativo(db, vendedor_id)
+    venda = obter(db, venda_id, bloquear=True)
+    if venda.status == "CANCELADA":  # duplo clique ou duas abas: o segundo pedido espera o bloqueio e cai aqui
+        raise ErroNegocio("VENDA_JA_CANCELADA", "Esta venda já foi cancelada.")
+
+    itens = list(db.scalars(select(ItemVenda).where(ItemVenda.venda_id == venda.id).order_by(ItemVenda.id)))
+    produtos = _bloquear_produtos(db, [item.produto_id for item in itens])
+
+    cliente = None
+    if venda.forma_pagamento == "A_PRAZO":
+        cliente = clientes.obter(db, venda.cliente_id, bloquear=True)
+        if cliente.saldo_devedor < venda.total:
+            # Pagamentos abatem o saldo total, sem vínculo com a venda: saldo menor = já pagou parte dela.
+            raise ErroNegocio(
+                "CANCELAMENTO_BLOQUEADO",
+                "Cliente já pagou parte deste valor. Registre a devolução manualmente.",
+            )
+
+    for item in itens:
+        _mover_estoque(db, produtos[item.produto_id], "ESTORNO_CANCELAMENTO", item.quantidade, vendedor.id, venda.id)
+    if cliente is not None:
+        cliente.saldo_devedor -= venda.total
+
+    venda.status = "CANCELADA"
+    venda.cancelada_em = func.now()
+    venda.cancelada_por = vendedor.id
+    venda.motivo_cancelamento = motivo
+    db.commit()
+    return obter(db, venda.id)

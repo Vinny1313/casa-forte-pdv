@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.schemas.venda import (
+    CancelamentoCriar,
     FormaPagamento,
     ProdutoAbaixoDoMinimo,
     StatusVenda,
@@ -51,3 +52,8 @@ def listar(
 @router.get("/{venda_id}", response_model=VendaSaida)
 def detalhe(venda_id: int, db: Session = Depends(get_db)):
     return vendas.obter(db, venda_id)
+
+
+@router.post("/{venda_id}/cancelar", response_model=VendaSaida)
+def cancelar(venda_id: int, dados: CancelamentoCriar, db: Session = Depends(get_db)):
+    return vendas.cancelar_venda(db, venda_id, dados.vendedor_id, dados.motivo)

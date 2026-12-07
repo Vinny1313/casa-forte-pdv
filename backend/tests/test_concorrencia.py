@@ -90,3 +90,44 @@ def test_mesma_chave_em_dois_terminais_ao_mesmo_tempo_gera_uma_venda(produto_com
     assert not [r for r in resultados if isinstance(r, ErroNegocio)], resultados
     assert sorted(r.nova for r in resultados) == [False, True]
     assert len({r.venda.id for r in resultados}) == 1
+
+
+def test_duas_abas_cancelam_a_mesma_venda_ao_mesmo_tempo(produto_com_1_unidade) -> None:
+    # Ponto de atenção 2: só um cancelamento passa; o estoque volta uma vez só.
+    produto_id, vendedor_ids = produto_com_1_unidade
+    with SessionTest() as s:
+        dados = VendaCriar(
+            vendedor_id=vendedor_ids[0],
+            forma_pagamento="A_VISTA",
+            itens=[ItemCriar(produto_id=produto_id, quantidade=Decimal("1"))],
+        )
+        venda_id = vendas.criar_venda(s, dados, uuid4()).venda.id
+
+    barreira = threading.Barrier(2)
+    resultados: list[object] = []
+
+    def aba(vendedor_id: int) -> None:
+        with SessionTest() as s:
+            barreira.wait()
+            try:
+                resultados.append(vendas.cancelar_venda(s, venda_id, vendedor_id, "cliente desistiu"))
+            except ErroNegocio as erro:
+                resultados.append(erro)
+
+    threads = [threading.Thread(target=aba, args=(v,)) for v in vendedor_ids]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(timeout=30)
+
+    erros = [r for r in resultados if isinstance(r, ErroNegocio)]
+    assert len(resultados) == 2
+    assert len(erros) == 1 and erros[0].codigo == "VENDA_JA_CANCELADA"
+    with SessionTest() as s:
+        assert s.get(Produto, produto_id).estoque_atual == 1
+        estornos = (
+            select(func.count())
+            .select_from(MovimentacaoEstoque)
+            .where(MovimentacaoEstoque.tipo == "ESTORNO_CANCELAMENTO")
+        )
+        assert s.scalar(estornos) == 1
