@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import Cabecalho from "@/components/Cabecalho";
 import ModalPagamento from "@/components/fiado/ModalPagamento";
 import Alerta from "@/components/ui/Alerta";
 import Botao from "@/components/ui/Botao";
 import Tabela, { Celula } from "@/components/ui/Tabela";
-import { api, mensagemDeErro } from "@/services/api";
+import { useConsulta } from "@/hooks/useConsulta";
+import { api } from "@/services/api";
 import { data, reais, telefone } from "@/lib/formato";
 
 const ORDENS = [
@@ -18,32 +19,9 @@ const ORDENS = [
 // Contas a receber (§4.3): quem deve, quanto, e quando comprou e pagou por último.
 export default function Fiado() {
   const [ordem, setOrdem] = useState("valor");
-  const [devedores, setDevedores] = useState([]);
-  const [carregando, setCarregando] = useState(true);
-  const [erro, setErro] = useState(null);
+  const { dados: devedores, carregando, erro, setErro, recarregar: carregar } = useConsulta(() => api.get("/fiado", { ordem }), [ordem]);
   const [aviso, setAviso] = useState(null);
   const [pagando, setPagando] = useState(null);
-  const pedido = useRef(0);
-
-  const carregar = useCallback(async () => {
-    const meu = ++pedido.current;
-    setCarregando(true);
-    try {
-      const dados = await api.get("/fiado", { ordem });
-      if (meu === pedido.current) {
-        setDevedores(dados);
-        setErro(null);
-      }
-    } catch (e) {
-      if (meu === pedido.current) setErro(mensagemDeErro(e));
-    } finally {
-      if (meu === pedido.current) setCarregando(false);
-    }
-  }, [ordem]);
-
-  useEffect(() => {
-    carregar();
-  }, [carregar]);
 
   const total = devedores.reduce((soma, d) => soma + Math.round(Number(d.saldo_devedor) * 100), 0) / 100;
 
