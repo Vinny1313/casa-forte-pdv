@@ -17,6 +17,11 @@ class ErroNegocio(Exception):
         self.status = status
 
 
+def nao_encontrado(entidade: str) -> ErroNegocio:
+    """404 no formato único: '<Entidade> não encontrado.'"""
+    return ErroNegocio("NAO_ENCONTRADO", f"{entidade} não encontrado.", 404)
+
+
 # Tradução das mensagens mais comuns do Pydantic. O que não estiver aqui sai com a mensagem original.
 _TRADUCOES = {
     "missing": "campo obrigatório",
