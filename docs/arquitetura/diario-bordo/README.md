@@ -9,4 +9,4 @@ Para um dia novo, copie o [`_modelo.md`](_modelo.md).
 | Data | Resumo |
 |---|---|
 | [06/12/2026](06-12-2026.md) | Avaliação e enxugamento da arquitetura (v1 → v3), organização de `docs/`, cronograma e tarefas por dia (aprovados); Dias 1 e 2 antecipados (fundação e banco, 52 testes verdes) |
-| [07/12/2026](07-12-2026.md) | Dias 3 e 4 antecipados: cadastros, entrada de mercadoria, venda, cancelamento, fiado e resumo do dia; API completa (200 testes verdes); identidade visual e wireframes aprovados; Dia 5 antecipado (base do front, produtos e clientes) |
+| [07/12/2026](07-12-2026.md) | Dias 3 e 4 antecipados: cadastros, entrada de mercadoria, venda, cancelamento, fiado e resumo do dia; API completa (200 testes verdes); identidade visual e wireframes aprovados; Dia 5 antecipado (base do front, produtos e clientes); Dia 6 antecipado (PDV, histórico, comprovante, fiado, extrato e resumo do dia) |

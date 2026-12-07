@@ -26,7 +26,7 @@ export default function BarraSuperior() {
   const caminho = usePathname();
 
   return (
-    <header className="sticky top-0 z-10 bg-barra text-texto-barra">
+    <header className="nao-imprimir sticky top-0 z-10 bg-barra text-texto-barra">
       <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2">
         <Link href="/" aria-label="Casa Forte PDV: início">
           <Logo />

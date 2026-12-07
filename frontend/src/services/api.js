@@ -19,7 +19,7 @@ function montarUrl(caminho, params) {
   return `/api${caminho}${texto ? `?${texto}` : ""}`;
 }
 
-async function requisitar(metodo, caminho, { params, corpo, headers } = {}) {
+async function requisitar(metodo, caminho, { params, corpo, headers, comStatus = false } = {}) {
   let resposta;
   try {
     resposta = await fetch(montarUrl(caminho, params), {
@@ -49,13 +49,15 @@ async function requisitar(metodo, caminho, { params, corpo, headers } = {}) {
       dados?.mensagem ?? "O servidor não respondeu como esperado. Tente de novo em instantes.",
     );
   }
-  return dados;
+  return comStatus ? { status: resposta.status, dados } : dados;
 }
 
 export const api = {
   get: (caminho, params) => requisitar("GET", caminho, { params }),
   post: (caminho, corpo, headers) => requisitar("POST", caminho, { corpo, headers }),
   put: (caminho, corpo) => requisitar("PUT", caminho, { corpo }),
+  // Para a venda: 201 é venda nova; 200 é a mesma chave reenviada, a venda que já estava gravada (§7.2).
+  postComStatus: (caminho, corpo, headers) => requisitar("POST", caminho, { corpo, headers, comStatus: true }),
 };
 
 // Mensagem para mostrar na tela a partir de qualquer erro.
