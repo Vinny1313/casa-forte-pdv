@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends
 from fastapi.testclient import TestClient
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import create_engine, select, text
+from sqlalchemy.engine import make_url
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -20,6 +21,10 @@ from app.main import app
 from app.models import Cliente, Produto, Vendedor
 from app.models.base import Base
 
+# Os testes apagam e recriam o schema: nunca podem apontar para o banco da loja.
+_url_teste = make_url(settings.database_url_test)
+if not _url_teste.database.endswith("_test") or _url_teste.database == make_url(settings.database_url).database:
+    raise RuntimeError(f"DATABASE_URL_TEST precisa apontar para um banco *_test, não para '{_url_teste.database}'.")
 engine_test = create_engine(settings.database_url_test)
 SessionTest = sessionmaker(bind=engine_test, autoflush=False, expire_on_commit=False)
 

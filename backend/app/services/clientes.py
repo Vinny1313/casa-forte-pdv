@@ -8,8 +8,14 @@ from app.schemas.comum import id_existe_no_banco
 from app.services.busca import escapar_like
 
 
-def obter(db: Session, cliente_id: int) -> Cliente:
-    cliente = db.get(Cliente, cliente_id) if id_existe_no_banco(cliente_id) else None
+def obter(db: Session, cliente_id: int, *, bloquear: bool = False) -> Cliente:
+    if not id_existe_no_banco(cliente_id):
+        raise nao_encontrado("Cliente")
+    consulta = select(Cliente).where(Cliente.id == cliente_id)
+    if bloquear:
+        # populate_existing: relê o saldo sob o bloqueio mesmo que o cliente já esteja na sessão.
+        consulta = consulta.with_for_update().execution_options(populate_existing=True)
+    cliente = db.scalar(consulta)
     if cliente is None:
         raise nao_encontrado("Cliente")
     return cliente

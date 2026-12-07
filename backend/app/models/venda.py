@@ -38,10 +38,19 @@ class Venda(Base):
     motivo_cancelamento: Mapped[str | None] = mapped_column(Text)
 
     vendedor: Mapped[Vendedor] = relationship(foreign_keys=[vendedor_id])
+    cancelador: Mapped[Vendedor | None] = relationship(foreign_keys=[cancelada_por])
     cliente: Mapped[Cliente | None] = relationship()
     itens: Mapped[list["ItemVenda"]] = relationship(
         back_populates="venda", order_by="ItemVenda.id", cascade="save-update, merge"  # nada é apagado
     )
+
+    @property
+    def vendedor_nome(self) -> str:
+        return self.vendedor.nome
+
+    @property
+    def cliente_nome(self) -> str | None:
+        return self.cliente.nome if self.cliente else None
 
 
 class ItemVenda(Base):
@@ -61,6 +70,14 @@ class ItemVenda(Base):
 
     venda: Mapped[Venda] = relationship(back_populates="itens")
     produto: Mapped[Produto] = relationship()
+
+    @property
+    def produto_nome(self) -> str:
+        return self.produto.nome
+
+    @property
+    def unidade(self) -> str:
+        return self.produto.unidade
 
 
 Index("ix_vendas_criado_em", Venda.criado_em.desc())
