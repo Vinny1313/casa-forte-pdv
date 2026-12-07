@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<!-- Fonte de paleta.png (1600x620):
+     chrome --headless --hide-scrollbars --window-size=1600,620 --virtual-time-budget=8000 --screenshot=paleta.png paleta.html -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800;112,900&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;700&display=block" rel="stylesheet">
+<style>
+  * { margin: 0; box-sizing: border-box; }
+  body { width: 1600px; height: 620px; background: #EEEBE6; color: #1E2A32; font-family: "Atkinson Hyperlegible", sans-serif; padding: 48px 56px; }
+  .lbl { font-family: "JetBrains Mono", monospace; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
+  h1 { font-family: "Archivo", sans-serif; font-stretch: 112%; font-weight: 900; font-size: 44px; margin: 6px 0 26px; }
+  .grade { display: grid; grid-template-columns: repeat(7, 1fr); gap: 14px; }
+  .cor { height: 380px; display: flex; flex-direction: column; justify-content: space-between; padding: 20px 18px; border: 2px solid transparent; }
+  .nome { font-family: "Archivo", sans-serif; font-stretch: 112%; font-weight: 800; font-size: 22px; }
+  .hex { font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 18px; margin-bottom: 8px; }
+  .cor > div:last-child { min-height: 152px; display: flex; flex-direction: column; justify-content: flex-start; }
+  .uso { font-size: 16px; line-height: 1.35; }
+  .aa { margin-top: auto !important; font-family: "JetBrains Mono", monospace; font-size: 12px; margin-top: 12px; opacity: .85; letter-spacing: .06em; }
+</style>
+</head>
+<body>
+  <div class="lbl">02 · Paleta</div>
+  <h1>CORES DA OBRA</h1>
+  <div class="grade">
+    <div class="cor" style="background:#1E2A32;color:#fff"><div class="nome">Grafite</div><div><div class="hex">#1E2A32</div><div class="uso">Texto, barra superior, bordas fortes</div><div class="aa">TEXTO BRANCO · 14,7:1 AAA</div></div></div>
+    <div class="cor" style="background:#EEEBE6;color:#1E2A32;border-color:#1E2A32"><div class="nome">Cimento</div><div><div class="hex">#EEEBE6</div><div class="uso">Fundo das telas</div><div class="aa">TEXTO GRAFITE · 12,3:1 AAA</div></div></div>
+    <div class="cor" style="background:#FFFFFF;color:#1E2A32;border-color:#C9C4BC"><div class="nome">Papel</div><div><div class="hex">#FFFFFF</div><div class="uso">Cartões, tabelas e comprovante</div><div class="aa">TEXTO GRAFITE · 14,7:1 AAA</div></div></div>
+    <div class="cor" style="background:#D9480F;color:#fff"><div class="nome">Tijolo</div><div><div class="hex">#D9480F</div><div class="uso">Ação primária: Finalizar Venda, Dar entrada</div><div class="aa">SÓ TEXTO BRANCO · 4,3:1 AA GRANDE</div></div></div>
+    <div class="cor" style="background:#F76707;color:#1E2A32"><div class="nome">Laranja Obra</div><div><div class="hex">#F76707</div><div class="uso">Destaque sobre o Grafite e ação no tema escuro</div><div class="aa">SÓ TEXTO GRAFITE · 4,8:1 AA</div></div></div>
+    <div class="cor" style="background:#FAB005;color:#1E2A32"><div class="nome">Alerta</div><div><div class="hex">#FAB005</div><div class="uso">Estoque baixo e avisos</div><div class="aa">TEXTO GRAFITE · 7,9:1 AAA</div></div></div>
+    <div class="cor" style="background:#2B8A3E;color:#fff"><div class="nome">Quitado</div><div><div class="hex">#2B8A3E</div><div class="uso">Sucesso, pagamento e fiado quitado</div><div class="aa">TEXTO BRANCO · 4,4:1 AA GRANDE</div></div></div>
+  </div>
+</body>
+</html>
